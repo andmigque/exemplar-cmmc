@@ -1,0 +1,836 @@
+{
+  "info": {
+    "title": "CMMC Level 2 Practices",
+    "level": 2
+  },
+  "domains": [
+    {
+      "code": "AC",
+      "name": "Access Control"
+    },
+    {
+      "code": "AT",
+      "name": "Awareness and Training"
+    },
+    {
+      "code": "AU",
+      "name": "Audit and Accountability"
+    },
+    {
+      "code": "CA",
+      "name": "Security Assessment"
+    },
+    {
+      "code": "CM",
+      "name": "Configuration Management"
+    },
+    {
+      "code": "IA",
+      "name": "Identification and Authentication"
+    },
+    {
+      "code": "IR",
+      "name": "Incident Response"
+    },
+    {
+      "code": "MA",
+      "name": "Maintenance"
+    },
+    {
+      "code": "MP",
+      "name": "Media Protection"
+    },
+    {
+      "code": "PE",
+      "name": "Physical Protection"
+    },
+    {
+      "code": "PS",
+      "name": "Personnel Security"
+    },
+    {
+      "code": "RA",
+      "name": "Risk Assessment"
+    },
+    {
+      "code": "SC",
+      "name": "System and Communications Protection"
+    },
+    {
+      "code": "SI",
+      "name": "System and Information Integrity"
+    }
+  ],
+  "practices": [
+    {
+      "id": "AC.L2-3.1.1",
+      "domain": "AC",
+      "domain_name": "Access Control",
+      "short_description": "Authorized Access Control",
+      "goal": "Limit information system access to authorized users, processes acting on behalf of authorized users, or devices (including other information systems)."
+    },
+    {
+      "id": "AC.L2-3.1.2",
+      "domain": "AC",
+      "domain_name": "Access Control",
+      "short_description": "Transaction & Function Control",
+      "goal": "Limit information system access to the types of transactions and functions that authorized users are permitted to execute."
+    },
+    {
+      "id": "AC.L2-3.1.3",
+      "domain": "AC",
+      "domain_name": "Access Control",
+      "short_description": "Control CUI Flow",
+      "goal": "Control the flow of CUI in accordance with approved authorizations."
+    },
+    {
+      "id": "AC.L2-3.1.4",
+      "domain": "AC",
+      "domain_name": "Access Control",
+      "short_description": "Separation of Duties",
+      "goal": "Separate the duties of individuals to reduce the risk of malevolent activity without collusion."
+    },
+    {
+      "id": "AC.L2-3.1.5",
+      "domain": "AC",
+      "domain_name": "Access Control",
+      "short_description": "Least Privilege",
+      "goal": "Employ the principle of least privilege, including for specific security functions and privileged accounts."
+    },
+    {
+      "id": "AC.L2-3.1.6",
+      "domain": "AC",
+      "domain_name": "Access Control",
+      "short_description": "Non-Privileged Account Use",
+      "goal": "Use non-privileged accounts or roles when accessing nonsecurity functions."
+    },
+    {
+      "id": "AC.L2-3.1.7",
+      "domain": "AC",
+      "domain_name": "Access Control",
+      "short_description": "Privileged Functions",
+      "goal": "Prevent non-privileged users from executing privileged functions and capture the execution of such functions in audit logs."
+    },
+    {
+      "id": "AC.L2-3.1.8",
+      "domain": "AC",
+      "domain_name": "Access Control",
+      "short_description": "Unsuccessful Logon Attempts",
+      "goal": "Limit unsuccessful logon attempts."
+    },
+    {
+      "id": "AC.L2-3.1.9",
+      "domain": "AC",
+      "domain_name": "Access Control",
+      "short_description": "Privacy & Security Notices",
+      "goal": "Provide privacy and security notices consistent with applicable CUI rules."
+    },
+    {
+      "id": "AC.L2-3.1.10",
+      "domain": "AC",
+      "domain_name": "Access Control",
+      "short_description": "Session Lock",
+      "goal": "Use session lock with pattern-hiding displays to prevent access and viewing of data after a period of inactivity."
+    },
+    {
+      "id": "AC.L2-3.1.11",
+      "domain": "AC",
+      "domain_name": "Access Control",
+      "short_description": "Session Termination",
+      "goal": "Terminate (automatically) a user session after a defined condition."
+    },
+    {
+      "id": "AC.L2-3.1.12",
+      "domain": "AC",
+      "domain_name": "Access Control",
+      "short_description": "Control Remote Access",
+      "goal": "Monitor and control remote access sessions."
+    },
+    {
+      "id": "AC.L2-3.1.13",
+      "domain": "AC",
+      "domain_name": "Access Control",
+      "short_description": "Remote Access Confidentiality",
+      "goal": "Employ cryptographic mechanisms to protect the confidentiality of remote access sessions."
+    },
+    {
+      "id": "AC.L2-3.1.14",
+      "domain": "AC",
+      "domain_name": "Access Control",
+      "short_description": "Remote Access Routing",
+      "goal": "Route remote access via managed access control points."
+    },
+    {
+      "id": "AC.L2-3.1.15",
+      "domain": "AC",
+      "domain_name": "Access Control",
+      "short_description": "Privileged Remote Access",
+      "goal": "Authorize remote execution of privileged commands and remote access to security-relevant information."
+    },
+    {
+      "id": "AC.L2-3.1.16",
+      "domain": "AC",
+      "domain_name": "Access Control",
+      "short_description": "Wireless Access Authorization",
+      "goal": "Authorize wireless access prior to allowing such connections."
+    },
+    {
+      "id": "AC.L2-3.1.17",
+      "domain": "AC",
+      "domain_name": "Access Control",
+      "short_description": "Wireless Access Protection",
+      "goal": "Protect wireless access using authentication and encryption."
+    },
+    {
+      "id": "AC.L2-3.1.18",
+      "domain": "AC",
+      "domain_name": "Access Control",
+      "short_description": "Mobile Device Connection",
+      "goal": "Control connection of mobile devices."
+    },
+    {
+      "id": "AC.L2-3.1.19",
+      "domain": "AC",
+      "domain_name": "Access Control",
+      "short_description": "Encrypt CUI on Mobile",
+      "goal": "Encrypt CUI on mobile devices and mobile computing platforms."
+    },
+    {
+      "id": "AC.L2-3.1.20",
+      "domain": "AC",
+      "domain_name": "Access Control",
+      "short_description": "External Connections",
+      "goal": "Verify and control/limit connections to and use of external information systems."
+    },
+    {
+      "id": "AC.L2-3.1.21",
+      "domain": "AC",
+      "domain_name": "Access Control",
+      "short_description": "Portable Storage Use",
+      "goal": "Limit use of portable storage devices on external systems."
+    },
+    {
+      "id": "AC.L2-3.1.22",
+      "domain": "AC",
+      "domain_name": "Access Control",
+      "short_description": "Control Public Information",
+      "goal": "Control information posted or processed on publicly accessible information systems."
+    },
+    {
+      "id": "AT.L2-3.2.1",
+      "domain": "AT",
+      "domain_name": "Awareness and Training",
+      "short_description": "Role-Based Risk Awareness",
+      "goal": "Ensure that managers, systems administrators, and users of organizational systems are made aware of the security risks associated with their activities and of the applicable policies, standards, and procedures related to the security of those systems."
+    },
+    {
+      "id": "AT.L2-3.2.2",
+      "domain": "AT",
+      "domain_name": "Awareness and Training",
+      "short_description": "Role-Based Training",
+      "goal": "Ensure that personnel are trained to carry out their assigned information security-related duties and responsibilities."
+    },
+    {
+      "id": "AT.L2-3.2.3",
+      "domain": "AT",
+      "domain_name": "Awareness and Training",
+      "short_description": "Insider Threat Awareness",
+      "goal": "Provide security awareness training on recognizing and reporting potential indicators of insider threat."
+    },
+    {
+      "id": "AU.L2-3.3.1",
+      "domain": "AU",
+      "domain_name": "Audit and Accountability",
+      "short_description": "System Auditing",
+      "goal": "Create and retain system audit logs and records to the extent needed to enable the monitoring, analysis, investigation, and reporting of unlawful or unauthorized system activity."
+    },
+    {
+      "id": "AU.L2-3.3.2",
+      "domain": "AU",
+      "domain_name": "Audit and Accountability",
+      "short_description": "User Accountability",
+      "goal": "Ensure that the actions of individual system users, can be uniquely traced to those users so they can be held accountable for their actions."
+    },
+    {
+      "id": "AU.L2-3.3.3",
+      "domain": "AU",
+      "domain_name": "Audit and Accountability",
+      "short_description": "Event Review",
+      "goal": "Review and update logged events."
+    },
+    {
+      "id": "AU.L2-3.3.4",
+      "domain": "AU",
+      "domain_name": "Audit and Accountability",
+      "short_description": "Audit Failure Alerting",
+      "goal": "Alert in the event of an audit logging process failure."
+    },
+    {
+      "id": "AU.L2-3.3.5",
+      "domain": "AU",
+      "domain_name": "Audit and Accountability",
+      "short_description": "Audit Correlation",
+      "goal": "Correlate audit record review, analysis, and reporting processes for investigation and response to indications of unlawful, unauthorized, suspicious, or unusual activity."
+    },
+    {
+      "id": "AU.L2-3.3.6",
+      "domain": "AU",
+      "domain_name": "Audit and Accountability",
+      "short_description": "Reduction & Reporting",
+      "goal": "Provide audit record reduction and report generation to support on-demand analysis and reporting."
+    },
+    {
+      "id": "AU.L2-3.3.7",
+      "domain": "AU",
+      "domain_name": "Audit and Accountability",
+      "short_description": "Authoritative Time Source",
+      "goal": "Provide a system capability that compares and synchronizes internal system clocks with an authoritative source to generate time stamps for audit records."
+    },
+    {
+      "id": "AU.L2-3.3.8",
+      "domain": "AU",
+      "domain_name": "Audit and Accountability",
+      "short_description": "Audit Protection",
+      "goal": "Protect audit information and audit logging tools from unauthorized access, modification, and deletion."
+    },
+    {
+      "id": "AU.L2-3.3.9",
+      "domain": "AU",
+      "domain_name": "Audit and Accountability",
+      "short_description": "Audit Management",
+      "goal": "Limit management of audit logging functionality to a subset of privileged users."
+    },
+    {
+      "id": "CA.L2-3.12.1",
+      "domain": "CA",
+      "domain_name": "Security Assessment",
+      "short_description": "Security Control Assessment",
+      "goal": "Periodically assess the security controls in organizational systems to determine if the controls are effective in their application."
+    },
+    {
+      "id": "CA.L2-3.12.2",
+      "domain": "CA",
+      "domain_name": "Security Assessment",
+      "short_description": "Plan of Action",
+      "goal": "Develop and implement plans of action designed to correct deficiencies and reduce or eliminate vulnerabilities in organizational systems."
+    },
+    {
+      "id": "CA.L2-3.12.3",
+      "domain": "CA",
+      "domain_name": "Security Assessment",
+      "short_description": "Security Control Monitoring",
+      "goal": "Monitor security controls on an ongoing basis to ensure the continued effectiveness of the controls."
+    },
+    {
+      "id": "CA.L2-3.12.4",
+      "domain": "CA",
+      "domain_name": "Security Assessment",
+      "short_description": "System Security Plan",
+      "goal": "Develop, document, and periodically update system security plans that describe system boundaries, system environments of operation, how security requirements are implemented, and the relationships with or connections to other systems."
+    },
+    {
+      "id": "CM.L2-3.4.1",
+      "domain": "CM",
+      "domain_name": "Configuration Management",
+      "short_description": "System Baselining",
+      "goal": "Establish and maintain baseline configurations and inventories of organizational systems (including hardware, software, firmware, and documentation) throughout the respective system development life cycles."
+    },
+    {
+      "id": "CM.L2-3.4.2",
+      "domain": "CM",
+      "domain_name": "Configuration Management",
+      "short_description": "Security Configuration Enforcement",
+      "goal": "Establish and enforce security configuration settings for information technology products employed in organizational systems."
+    },
+    {
+      "id": "CM.L2-3.4.3",
+      "domain": "CM",
+      "domain_name": "Configuration Management",
+      "short_description": "System Change Management",
+      "goal": "Track, review, approve or disapprove, and log changes to organizational systems."
+    },
+    {
+      "id": "CM.L2-3.4.4",
+      "domain": "CM",
+      "domain_name": "Configuration Management",
+      "short_description": "Security Impact Analysis",
+      "goal": "Analyze the security impact of changes prior to implementation."
+    },
+    {
+      "id": "CM.L2-3.4.5",
+      "domain": "CM",
+      "domain_name": "Configuration Management",
+      "short_description": "Access Restrictions for Change",
+      "goal": "Define, document, approve, and enforce physical and logical access restrictions associated with changes to organizational systems."
+    },
+    {
+      "id": "CM.L2-3.4.6",
+      "domain": "CM",
+      "domain_name": "Configuration Management",
+      "short_description": "Least Functionality",
+      "goal": "Employ the principle of least functionality by configuring organizational systems to provide only essential capabilities."
+    },
+    {
+      "id": "CM.L2-3.4.7",
+      "domain": "CM",
+      "domain_name": "Configuration Management",
+      "short_description": "Nonessential Functionality",
+      "goal": "Restrict, disable, or prevent the use of nonessential programs, functions, ports, protocols, and services."
+    },
+    {
+      "id": "CM.L2-3.4.8",
+      "domain": "CM",
+      "domain_name": "Configuration Management",
+      "short_description": "Application Execution Policy",
+      "goal": "Apply deny-by-exception (blacklisting) policy to prevent the use of unauthorized software or deny-all, permit-by-exception (whitelisting) policy to allow the execution of authorized software."
+    },
+    {
+      "id": "CM.L2-3.4.9",
+      "domain": "CM",
+      "domain_name": "Configuration Management",
+      "short_description": "User-Installed Software",
+      "goal": "Control and monitor user-installed software."
+    },
+    {
+      "id": "IA.L2-3.5.1",
+      "domain": "IA",
+      "domain_name": "Identification and Authentication",
+      "short_description": "Identification",
+      "goal": "Identify information system users, processes acting on behalf of users, or devices."
+    },
+    {
+      "id": "IA.L2-3.5.2",
+      "domain": "IA",
+      "domain_name": "Identification and Authentication",
+      "short_description": "Authentication",
+      "goal": "Authenticate (or verify) the identities of those users, processes, or devices, as a prerequisite to allowing access to organizational information systems."
+    },
+    {
+      "id": "IA.L2-3.5.3",
+      "domain": "IA",
+      "domain_name": "Identification and Authentication",
+      "short_description": "Multifactor Authentication",
+      "goal": "Use multifactor authentication for local and network access to privileged accounts and for network access to non-privileged accounts."
+    },
+    {
+      "id": "IA.L2-3.5.4",
+      "domain": "IA",
+      "domain_name": "Identification and Authentication",
+      "short_description": "Replay-Resistant Authentication",
+      "goal": "Employ replay-resistant authentication mechanisms for network access to privileged and non-privileged accounts."
+    },
+    {
+      "id": "IA.L2-3.5.5",
+      "domain": "IA",
+      "domain_name": "Identification and Authentication",
+      "short_description": "Identifier Reuse",
+      "goal": "Prevent reuse of identifiers for a defined period."
+    },
+    {
+      "id": "IA.L2-3.5.6",
+      "domain": "IA",
+      "domain_name": "Identification and Authentication",
+      "short_description": "Identifier Handling",
+      "goal": "Disable identifiers after a defined period of inactivity."
+    },
+    {
+      "id": "IA.L2-3.5.7",
+      "domain": "IA",
+      "domain_name": "Identification and Authentication",
+      "short_description": "Password Complexity",
+      "goal": "Enforce a minimum password complexity and change of characters when new passwords are created."
+    },
+    {
+      "id": "IA.L2-3.5.8",
+      "domain": "IA",
+      "domain_name": "Identification and Authentication",
+      "short_description": "Password Reuse",
+      "goal": "Prohibit password reuse for a specified number of generations."
+    },
+    {
+      "id": "IA.L2-3.5.9",
+      "domain": "IA",
+      "domain_name": "Identification and Authentication",
+      "short_description": "Temporary Passwords",
+      "goal": "Allow temporary password use for system logons with an immediate change to a permanent password."
+    },
+    {
+      "id": "IA.L2-3.5.10",
+      "domain": "IA",
+      "domain_name": "Identification and Authentication",
+      "short_description": "Cryptographically-Protected Passwords",
+      "goal": "Store and transmit only cryptographically protected passwords."
+    },
+    {
+      "id": "IA.L2-3.5.11",
+      "domain": "IA",
+      "domain_name": "Identification and Authentication",
+      "short_description": "Obscure Feedback",
+      "goal": "Obscure feedback of authentication information."
+    },
+    {
+      "id": "IR.L2-3.6.1",
+      "domain": "IR",
+      "domain_name": "Incident Response",
+      "short_description": "Incident Handling",
+      "goal": "Establish an operational incident-handling capability for organizational systems that includes preparation, detection, analysis, containment, recovery, and user response activities."
+    },
+    {
+      "id": "IR.L2-3.6.2",
+      "domain": "IR",
+      "domain_name": "Incident Response",
+      "short_description": "Incident Reporting",
+      "goal": "Track, document, and report incidents to designated officials and/or authorities both internal and external to the organization."
+    },
+    {
+      "id": "IR.L2-3.6.3",
+      "domain": "IR",
+      "domain_name": "Incident Response",
+      "short_description": "Incident Response Testing",
+      "goal": "Test the organizational incident response capability."
+    },
+    {
+      "id": "MA.L2-3.7.1",
+      "domain": "MA",
+      "domain_name": "Maintenance",
+      "short_description": "Perform Maintenance",
+      "goal": "Perform maintenance on organizational systems."
+    },
+    {
+      "id": "MA.L2-3.7.2",
+      "domain": "MA",
+      "domain_name": "Maintenance",
+      "short_description": "System Maintenance Control",
+      "goal": "Provide controls on the tools, techniques, mechanisms, and personnel used to conduct system maintenance."
+    },
+    {
+      "id": "MA.L2-3.7.3",
+      "domain": "MA",
+      "domain_name": "Maintenance",
+      "short_description": "Equipment Sanitization",
+      "goal": "Ensure equipment removed for off-site maintenance is sanitized of any CUI."
+    },
+    {
+      "id": "MA.L2-3.7.4",
+      "domain": "MA",
+      "domain_name": "Maintenance",
+      "short_description": "Media Inspection",
+      "goal": "Check media containing diagnostic and test programs for malicious code before the media are used in organizational systems."
+    },
+    {
+      "id": "MA.L2-3.7.5",
+      "domain": "MA",
+      "domain_name": "Maintenance",
+      "short_description": "Nonlocal Maintenance",
+      "goal": "Require multifactor authentication to establish nonlocal maintenance sessions via external network connections and terminate such connections when nonlocal maintenance is complete."
+    },
+    {
+      "id": "MA.L2-3.7.6",
+      "domain": "MA",
+      "domain_name": "Maintenance",
+      "short_description": "Maintenance Personnel",
+      "goal": "Supervise the maintenance activities of maintenance personnel without required access authorization."
+    },
+    {
+      "id": "MP.L2-3.8.1",
+      "domain": "MP",
+      "domain_name": "Media Protection",
+      "short_description": "Media Protection",
+      "goal": "Protect (i.e., physically control and securely store) system media containing CUI, both paper and digital."
+    },
+    {
+      "id": "MP.L2-3.8.2",
+      "domain": "MP",
+      "domain_name": "Media Protection",
+      "short_description": "Media Access",
+      "goal": "Limit access to CUI on system media to authorized users."
+    },
+    {
+      "id": "MP.L2-3.8.3",
+      "domain": "MP",
+      "domain_name": "Media Protection",
+      "short_description": "Media Disposal",
+      "goal": "Sanitize or destroy information system media containing Federal Contract Information before disposal or release for reuse."
+    },
+    {
+      "id": "MP.L2-3.8.4",
+      "domain": "MP",
+      "domain_name": "Media Protection",
+      "short_description": "Media Markings",
+      "goal": "Mark media with necessary CUI markings and distribution limitations."
+    },
+    {
+      "id": "MP.L2-3.8.5",
+      "domain": "MP",
+      "domain_name": "Media Protection",
+      "short_description": "Media Accountability",
+      "goal": "Control access to media containing CUI and maintain accountability for media during transport outside of controlled areas."
+    },
+    {
+      "id": "MP.L2-3.8.6",
+      "domain": "MP",
+      "domain_name": "Media Protection",
+      "short_description": "Portable Storage Encryption",
+      "goal": "Implement cryptographic mechanisms to protect the confidentiality of CUI stored on digital media during transport unless otherwise protected by alternative physical safeguards."
+    },
+    {
+      "id": "MP.L2-3.8.7",
+      "domain": "MP",
+      "domain_name": "Media Protection",
+      "short_description": "Removable Media",
+      "goal": "Control the use of removable media on system components."
+    },
+    {
+      "id": "MP.L2-3.8.8",
+      "domain": "MP",
+      "domain_name": "Media Protection",
+      "short_description": "Shared Media",
+      "goal": "Prohibit the use of portable storage devices when such devices have no identifiable owner."
+    },
+    {
+      "id": "MP.L2-3.8.9",
+      "domain": "MP",
+      "domain_name": "Media Protection",
+      "short_description": "Protect Backups",
+      "goal": "Protect the confidentiality of backup CUI at storage locations."
+    },
+    {
+      "id": "PE.L2-3.10.1",
+      "domain": "PE",
+      "domain_name": "Physical Protection",
+      "short_description": "Limit Physical Access",
+      "goal": "Limit physical access to organizational information systems, equipment, and the respective operating environments to authorized individuals."
+    },
+    {
+      "id": "PE.L2-3.10.2",
+      "domain": "PE",
+      "domain_name": "Physical Protection",
+      "short_description": "Monitor Facility",
+      "goal": "Protect and monitor the physical facility and support infrastructure for organizational systems."
+    },
+    {
+      "id": "PE.L2-3.10.3",
+      "domain": "PE",
+      "domain_name": "Physical Protection",
+      "short_description": "Escort Visitors",
+      "goal": "Escort visitors and monitor visitor activity."
+    },
+    {
+      "id": "PE.L2-3.10.4",
+      "domain": "PE",
+      "domain_name": "Physical Protection",
+      "short_description": "Physical Access Logs",
+      "goal": "Maintain audit logs of physical access."
+    },
+    {
+      "id": "PE.L2-3.10.5",
+      "domain": "PE",
+      "domain_name": "Physical Protection",
+      "short_description": "Manage Physical Access",
+      "goal": "Control and manage physical access devices."
+    },
+    {
+      "id": "PE.L2-3.10.6",
+      "domain": "PE",
+      "domain_name": "Physical Protection",
+      "short_description": "Alternative Work Sites",
+      "goal": "Enforce safeguarding measures for CUI at alternate work sites."
+    },
+    {
+      "id": "PS.L2-3.9.1",
+      "domain": "PS",
+      "domain_name": "Personnel Security",
+      "short_description": "Screen Individuals",
+      "goal": "Screen individuals prior to authorizing access to organizational systems containing CUI."
+    },
+    {
+      "id": "PS.L2-3.9.2",
+      "domain": "PS",
+      "domain_name": "Personnel Security",
+      "short_description": "Personnel Actions",
+      "goal": "Ensure that organizational systems containing CUI are protected during and after personnel actions such as terminations and transfers."
+    },
+    {
+      "id": "RA.L2-3.11.1",
+      "domain": "RA",
+      "domain_name": "Risk Assessment",
+      "short_description": "Risk Assessments",
+      "goal": "Periodically assess the risk to organizational operations (including mission, functions, image, or reputation), organizational assets, and individuals, resulting from the operation of organizational systems and the associated processing, storage, or transmission of CUI."
+    },
+    {
+      "id": "RA.L2-3.11.2",
+      "domain": "RA",
+      "domain_name": "Risk Assessment",
+      "short_description": "Vulnerability Scan",
+      "goal": "Scan for vulnerabilities in organizational systems and applications periodically and when new vulnerabilities affecting those systems and applications are identified."
+    },
+    {
+      "id": "RA.L2-3.11.3",
+      "domain": "RA",
+      "domain_name": "Risk Assessment",
+      "short_description": "Vulnerability Remediation",
+      "goal": "Remediate vulnerabilities in accordance with risk assessments."
+    },
+    {
+      "id": "SC.L2-3.13.1",
+      "domain": "SC",
+      "domain_name": "System and Communications Protection",
+      "short_description": "Boundary Protection",
+      "goal": "Monitor, control, and protect organizational communications (i.e., information transmitted or received by organizational information systems) at the external boundaries and key internal boundaries of the information systems."
+    },
+    {
+      "id": "SC.L2-3.13.2",
+      "domain": "SC",
+      "domain_name": "System and Communications Protection",
+      "short_description": "Security Engineering",
+      "goal": "Employ architectural designs, software development techniques, and systems engineering principles that promote effective information security within organizational systems."
+    },
+    {
+      "id": "SC.L2-3.13.3",
+      "domain": "SC",
+      "domain_name": "System and Communications Protection",
+      "short_description": "Role Separation",
+      "goal": "Separate user functionality from system management functionality."
+    },
+    {
+      "id": "SC.L2-3.13.4",
+      "domain": "SC",
+      "domain_name": "System and Communications Protection",
+      "short_description": "Shared Resource Control",
+      "goal": "Prevent unauthorized and unintended information transfer via shared system resources."
+    },
+    {
+      "id": "SC.L2-3.13.5",
+      "domain": "SC",
+      "domain_name": "System and Communications Protection",
+      "short_description": "Public-Access System Separation",
+      "goal": "Implement subnetworks for publicly accessible system components that are physically or logically separated from internal networks."
+    },
+    {
+      "id": "SC.L2-3.13.6",
+      "domain": "SC",
+      "domain_name": "System and Communications Protection",
+      "short_description": "Network Communication by Exception",
+      "goal": "Deny network communications traffic by default and allow network communications traffic by exception (i.e., deny all, permit by exception)."
+    },
+    {
+      "id": "SC.L2-3.13.7",
+      "domain": "SC",
+      "domain_name": "System and Communications Protection",
+      "short_description": "Split Tunneling",
+      "goal": "Prevent remote devices from simultaneously establishing non-remote connections with organizational systems and communicating via some other connection to resources in external networks (i.e., split tunneling)."
+    },
+    {
+      "id": "SC.L2-3.13.8",
+      "domain": "SC",
+      "domain_name": "System and Communications Protection",
+      "short_description": "Data in Transit",
+      "goal": "Implement cryptographic mechanisms to prevent unauthorized disclosure of CUI during transmission unless otherwise protected by alternative physical safeguards."
+    },
+    {
+      "id": "SC.L2-3.13.9",
+      "domain": "SC",
+      "domain_name": "System and Communications Protection",
+      "short_description": "Connections Termination",
+      "goal": "Terminate network connections associated with communications sessions at the end of the sessions or after a defined period of inactivity."
+    },
+    {
+      "id": "SC.L2-3.13.10",
+      "domain": "SC",
+      "domain_name": "System and Communications Protection",
+      "short_description": "Key Management",
+      "goal": "Establish and manage cryptographic keys for cryptography employed in organizational systems."
+    },
+    {
+      "id": "SC.L2-3.13.11",
+      "domain": "SC",
+      "domain_name": "System and Communications Protection",
+      "short_description": "CUI Encryption",
+      "goal": "Employ FIPS-validated cryptography when used to protect the confidentiality of CUI."
+    },
+    {
+      "id": "SC.L2-3.13.12",
+      "domain": "SC",
+      "domain_name": "System and Communications Protection",
+      "short_description": "Collaborative Device Control",
+      "goal": "Prohibit remote activation of collaborative computing devices and provide indication of devices in use to users present at the device."
+    },
+    {
+      "id": "SC.L2-3.13.13",
+      "domain": "SC",
+      "domain_name": "System and Communications Protection",
+      "short_description": "Mobile Code",
+      "goal": "Control and monitor the use of mobile code."
+    },
+    {
+      "id": "SC.L2-3.13.14",
+      "domain": "SC",
+      "domain_name": "System and Communications Protection",
+      "short_description": "Voice over Internet Protocol",
+      "goal": "Control and monitor the use of Voice over Internet Protocol (VoIP) technologies."
+    },
+    {
+      "id": "SC.L2-3.13.15",
+      "domain": "SC",
+      "domain_name": "System and Communications Protection",
+      "short_description": "Communications Authenticity",
+      "goal": "Protect the authenticity of communications sessions."
+    },
+    {
+      "id": "SC.L2-3.13.16",
+      "domain": "SC",
+      "domain_name": "System and Communications Protection",
+      "short_description": "Data at Rest",
+      "goal": "Protect the confidentiality of CUI at rest."
+    },
+    {
+      "id": "SI.L2-3.14.1",
+      "domain": "SI",
+      "domain_name": "System and Information Integrity",
+      "short_description": "Flaw Remediation",
+      "goal": "Identify, report, and correct information and information system flaws in a timely manner."
+    },
+    {
+      "id": "SI.L2-3.14.2",
+      "domain": "SI",
+      "domain_name": "System and Information Integrity",
+      "short_description": "Malicious Code Protection",
+      "goal": "Provide protection from malicious code at appropriate locations within organizational information systems."
+    },
+    {
+      "id": "SI.L2-3.14.3",
+      "domain": "SI",
+      "domain_name": "System and Information Integrity",
+      "short_description": "Security Alerts & Advisories",
+      "goal": "Monitor system security alerts and advisories and take action in response."
+    },
+    {
+      "id": "SI.L2-3.14.4",
+      "domain": "SI",
+      "domain_name": "System and Information Integrity",
+      "short_description": "Update Malicious Code Protection",
+      "goal": "Update malicious code protection mechanisms when new releases are available."
+    },
+    {
+      "id": "SI.L2-3.14.5",
+      "domain": "SI",
+      "domain_name": "System and Information Integrity",
+      "short_description": "System & File Scanning",
+      "goal": "Perform periodic scans of the information system and real-time scans of files from external sources as files are downloaded, opened, or executed."
+    },
+    {
+      "id": "SI.L2-3.14.6",
+      "domain": "SI",
+      "domain_name": "System and Information Integrity",
+      "short_description": "Monitor Communications for Attacks",
+      "goal": "Monitor organizational systems, including inbound and outbound communications traffic, to detect attacks and indicators of potential attacks."
+    },
+    {
+      "id": "SI.L2-3.14.7",
+      "domain": "SI",
+      "domain_name": "System and Information Integrity",
+      "short_description": "Identify Unauthorized Use",
+      "goal": "Identify unauthorized use of organizational systems."
+    }
+  ]
+}

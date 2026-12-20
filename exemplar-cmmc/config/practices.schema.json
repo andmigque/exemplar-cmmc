@@ -1,0 +1,110 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "CMMC Level 2 Practices",
+  "description": "The 110 CMMC Level 2 practices and their 14 domains.",
+  "type": "object",
+  "required": [
+    "info",
+    "domains",
+    "practices"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "info": {
+      "type": "object",
+      "required": [
+        "title",
+        "level"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "title": {
+          "type": "string",
+          "minLength": 1
+        },
+        "level": {
+          "const": 2
+        }
+      }
+    },
+    "domains": {
+      "type": "array",
+      "minItems": 14,
+      "maxItems": 14,
+      "items": {
+        "type": "object",
+        "required": [
+          "code",
+          "name"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "code": {
+            "$ref": "#/$defs/domain_code"
+          },
+          "name": {
+            "type": "string",
+            "minLength": 1
+          }
+        }
+      }
+    },
+    "practices": {
+      "type": "array",
+      "minItems": 110,
+      "maxItems": 110,
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "domain",
+          "domain_name",
+          "short_description",
+          "goal"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[A-Z]{2}\\.L2-3\\.[0-9]{1,2}\\.[0-9]{1,2}$"
+          },
+          "domain": {
+            "$ref": "#/$defs/domain_code"
+          },
+          "domain_name": {
+            "type": "string",
+            "minLength": 1
+          },
+          "short_description": {
+            "type": "string",
+            "minLength": 1
+          },
+          "goal": {
+            "type": "string",
+            "minLength": 1
+          }
+        }
+      }
+    }
+  },
+  "$defs": {
+    "domain_code": {
+      "enum": [
+        "AC",
+        "AT",
+        "AU",
+        "CA",
+        "CM",
+        "IA",
+        "IR",
+        "MA",
+        "MP",
+        "PE",
+        "PS",
+        "RA",
+        "SC",
+        "SI"
+      ]
+    }
+  }
+}
