@@ -1,22 +1,20 @@
 <p align="center">
-  <img src="exemplar-banner.jpg" alt="Exemplar Python" width="480">
+  <img src="exemplar-banner.jpg" alt="Exemplar CMMC" width="480">
 </p>
 
 # Exemplar CMMC
 
-This is an exemplar python repository: [exemplar-python](https://github.com/andmigque/exemplar-python).
+Search 110 CMMC Level 2 practices across 14 domains by ID, title, domain or wording. Each match includes the full practice goal and the fields that matched. The practice data ships with the skill.
 
-A skill to assist engineers in finding the exact wording of the 110 CMMC Level 2 practices.
-
-The code in this skill abstracts validating and searching the CMMC Level 2 practices down to a single python command:
-
-```bash
-python3 scripts/cmmc_cli.py search "multifactor" "AC.L2-3.1.1" "Media Protection"
-```
+This repository uses the [Exemplar Python](https://github.com/andmigque/exemplar-python) template. See the [specification](SPEC.md) and [engineering rules](exemplar-cmmc/rules/rules.md).
 
 ## Skill
 
-Use the [exemplar-cmmc](exemplar-cmmc/SKILL.md) skill to search and cite CMMC Level 2 practices.
+[Exemplar CMMC](exemplar-cmmc/SKILL.md) covers setup, search, data validation and citation. The [output guide](exemplar-cmmc/outputs/output.md) explains the reports and exit codes.
+
+## Eval
+
+The [evaluation cases](exemplar-cmmc/evals/evals.json) check exact ID matching, typo tolerance and accurate quotation.
 
 ## License
 

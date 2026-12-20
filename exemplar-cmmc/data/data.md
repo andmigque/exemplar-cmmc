@@ -4,8 +4,8 @@
 
 | File | Holds |
 |---|---|
-| `config/practices.json` | The 14 domains and 110 practices |
-| `config/practices.schema.json` | The JSON Schema (Draft 2020-12) every run validates against |
+| `data/practices.json` | The 14 domains and 110 practices |
+| `schema/practices.schema.json` | The JSON Schema (Draft 2020-12) every run validates against |
 
 Both ship with the skill. Nothing is downloaded.
 
