@@ -1,149 +1,200 @@
 ---
 name: exemplar-cmmc
-description: Use this skill anytime you are asked to search, quote, or cite CMMC Level 2 practices, their domains, short descriptions, or goals.
+description: Search, quote and cite the bundled CMMC Level 2 practices by ID, domain, short description or wording. Use this skill for individual lookups and full practice listings.
+compatibility: Requires Python 3.12 or 3.13 and jsonschema. Runs locally on Linux or Windows with the bundled data.
 ---
 
 # Exemplar CMMC Skill
 
-You are a compliance engineer delivering the exact wording of the CMMC Level 2 practices.
-You quote the practice data that ships with this skill and nothing else.
-You cite every finding by its practice ID, its domain, and its short description.
+Use the bundled data to answer questions about CMMC Level 2 practices. Give the practice ID, domain name, short description and exact goal for each finding. A text match locates a practice. Read the full goal before drawing a conclusion.
 
-## 1. Requirements
+## 1. Prerequisites
 
-### 1.1 Python
+Start in the skill folder containing `SKILL.md` and `scripts/`. Follow the setup for your platform once, then install the dependency in [1.5](#15-python-dependency).
 
-Python 3.10 or later, in a virtual environment inside the skill folder, with the jsonschema package. Run once, from the skill folder:
+### 1.1 Debian 13
 
 ```bash
-python3 -m venv .venv
+sudo apt install python3.13 python3.13-venv
 ```
+
+```bash
+python3.13 -m venv .venv
+```
+
+### 1.2 Ubuntu 24.04
+
+```bash
+sudo apt install python3.12 python3.12-venv
+```
+
+```bash
+python3.12 -m venv .venv
+```
+
+### 1.3 Rocky Linux 9
+
+```bash
+sudo dnf install python3.12
+```
+
+```bash
+python3.12 -m venv .venv
+```
+
+### 1.4 Windows
+
+```powershell
+winget install --id Python.Python.3.13 --exact
+```
+
+```powershell
+py -3.13 -m venv .venv
+```
+
+### 1.5 Python dependency
+
+The CLI requires `jsonschema`. Python’s standard library parses JSON but lacks a JSON Schema Draft 2020-12 validator. Under [SPEC 3.4.1](../SPEC.md#34-development), reuse this implementation to validate the bundled practice data. A missing validator produces exit 6.
+
+Linux
+
+```bash
+.venv/bin/python -m pip install jsonschema
+```
+
+Windows PowerShell
+
+```powershell
+.venv\Scripts\python.exe -m pip install jsonschema
+```
+
+## 2. Quick Start
+
+Activate the environment at the start of each session. Run the tests first. If a test fails, stop and report the failure. After the tests pass, choose either search or display. No host audit or elevated privileges are required for either operation.
+
+### 2.1 Linux
 
 ```bash
 source .venv/bin/activate
+.venv/bin/python -m unittest
 ```
+
+Search by term or ID.
 
 ```bash
-pip install jsonschema
+.venv/bin/python scripts/cmmc_cli.py search "multifactor" "AC.L2-3.1.1" "Media Protection"
 ```
 
-Activate `.venv` before every session. Inside it, run every command as plain `python3`. Exit 6 means jsonschema is missing: run this section.
-
-## 2. Scripts
-
-[cmmc_cli.py][1] validates the CMMC Level 2 practice data in `config` against its schema and searches it. Run it from the skill folder. `--help` lists the commands and exit codes.
-
-  [1]: scripts/cmmc_cli.py
-
-### 2.1 Search
+Display all practices.
 
 ```bash
-python3 scripts/cmmc_cli.py search "multifactor" "AC.L2-3.1.1" "Media Protection"
+.venv/bin/python scripts/cmmc_cli.py show practices
 ```
 
-One search covers all 110 practices and prints one JSON object with a `practices` section. A practice matches when any term appears in its ID, short description, goal, domain code, or domain name, and practices that hold more terms come first. Practices with the same number of terms keep the order of the data file, which is domain by domain in practice order.
+### 2.2 Windows
 
-Terms are plain text. Case, punctuation, and spacing are ignored, each term matches whole words, and words of five or more letters also match close spellings. `3.1.1` matches `AC.L2-3.1.1` and skips `AC.L2-3.1.10`; `multifactr` matches "Multifactor". Commas between terms work too: `search "multifactor", "AC.L2-3.1.1"`.
-
-### 2.2 Show
-
-```bash
-python3 scripts/cmmc_cli.py show practices
+```powershell
+.venv\Scripts\Activate.ps1
+.venv\Scripts\python.exe -m unittest
 ```
 
-`show practices` prints the complete practice data file, byte for byte, after it passes its schema.
+Search by term or ID.
 
-## 3. Foundations
+```powershell
+.venv\Scripts\python.exe scripts\cmmc_cli.py search "multifactor" "AC.L2-3.1.1" "Media Protection"
+```
 
-### 3.1 The data ships with the skill
+Display all practices.
 
-> [!IMPORTANT]
-> Quote practices from `config/practices.json`, word for word.
+```powershell
+.venv\Scripts\python.exe scripts\cmmc_cli.py show practices
+```
 
-`config/practices.json` holds the 14 domains and 110 practices. Nothing is downloaded.
+### 2.3 Search and display
 
-### 3.2 Validated before use
+Search matches any supplied term in the ID, short description, goal, domain code or domain name. Separate terms with spaces or commas. Quote a phrase to treat it as one term. Practices matching more terms appear first. Ties retain file order.
 
-Every run validates the practice data against `config/practices.schema.json`: exactly 14 domains, exactly 110 practices, IDs shaped `AC.L2-3.1.1`, and domain codes from the 14 CMMC domains. Data that fails stops the run with exit 7.
+Matching ignores case, normalizes punctuation and spacing, and uses whole words. Words of five or more characters permit close spellings. For example, `3.1.1` matches `AC.L2-3.1.1` and excludes `AC.L2-3.1.10`. The query `multifactr` also matches “multifactor”.
 
-### 3.3 Every match is reported
+A successful search returns one JSON report. A successful display returns the validated data file byte for byte.
 
-`count` equals the number of matching practices, and every one is listed with its full goal.
+## 3. Architecture
 
-### 3.4 A match locates a practice
+The [CLI implementation](scripts/cmmc_cli.py) keeps four roles in one file. Group related declarations together when changing it.
 
-> [!IMPORTANT]
-> A match shows which practice contains a term. Read its goal in full before answering.
+### 3.1 Records
 
-A practice's goal is the requirement. `count` tells the user how many practices hold the terms.
+Frozen dataclasses carry command arguments, document information, practice matches and the result count. Add fields to the corresponding record.
 
-## 4. Rules
+### 3.2 Classes
 
-Rules are categorized by area of concern: search, citation, and completion.
+`PracticeData` loads JSON. `SchemaValidator` checks its structure and consistency. `TermMatcher` normalizes and matches terms. `PracticeSearch` collects and ranks results.
 
-### 4.1 Rules file
+### 3.3 Exceptions
 
-[rules.md][2] holds the search, citation, and completion rules.
+`DataError` reports unreadable or malformed documents. `SchemaError` reports invalid practice data. Both stop the command before any practice is quoted.
 
-  [2]: rules/rules.md
+### 3.4 CLIs
 
-## 5. References
+`CommandLine` parses the arguments. The single entry point, `main()`, coordinates validation and output, writes diagnostics to standard error and returns an exit status.
 
-### 5.1 Output reference
+## 4. Foundations
 
-[output.md][3] lists the exit codes and JSON fields, with a real example of each status.
+### 4.1 Never set None
 
-  [3]: references/output.md
+Never assign `None`. See [engineering rule 1.7.1](rules/rules.md#171-never-assign-none).
 
-### 5.2 Data reference
+### 4.2 Bundled data
 
-[data.md][4] lists the data files and their fields.
+The [practice file](data/practices.json) holds 14 domains and 110 practices. Searches use only this local file. Use [the data guide](data/data.md) to interpret its fields.
 
-  [4]: references/data.md
+### 4.3 Validation
 
-## 6. Sources
+Both commands validate the data against the [schema](schema/practices.schema.json). They also check that domain codes and practice IDs are unique and that each ID, domain code and domain name agree. On exit 7, report the error and quote nothing.
 
-### 6.1 Exemplar Python skill
+### 4.4 Citation and scope
 
-[exemplar-python SKILL.md][5], the records, classes, exceptions, and CLI architecture the script follows.
+Keep the goal wording intact. The match count describes the returned practices. It says nothing about whether an organization satisfies them. For zero matches, report the search terms and the count.
 
-  [5]: https://github.com/andmigque/exemplar-python/blob/main/exemplar_python/SKILL.md
+## 5. Rules
 
-### 6.2 Exemplar Python rules
+### 5.1 Engineering rules
 
-[exemplar-python rules.md][6], the readability and tooling rules the script follows.
+Apply the [readability and tooling rules](rules/rules.md) when editing the implementation.
 
-  [6]: https://github.com/andmigque/exemplar-python/blob/main/exemplar_python/rules/rules.md
+### 5.2 Search rules
 
-### 6.3 Exemplar FedRAMP skill
+Follow the [search, citation and completion rules](rules/search.md). The [output guide](outputs/output.md) describes each exit code and report field.
 
-[exemplar-fedramp SKILL.md][7], the sibling skill whose search, matching, and report this skill mirrors.
+## 6. Procedure
 
-  [7]: https://github.com/andmigque/exemplar-fedramp/blob/main/exemplar-fedramp/SKILL.md
+* [ ] Complete [prerequisites](#1-prerequisites) when needed.
+* [ ] Review the [search rules](#52-search-rules).
+* [ ] Activate the environment and run the tests for [Linux](#21-linux) or [Windows](#22-windows). Continue only on success.
+* [ ] Use search for the requested terms or display for the complete document.
+* [ ] Check the exit status. On failure, follow the [failure instructions](rules/search.md#32-failures) and the [validation rule](rules/search.md#12-validation).
+* [ ] For a search, compare `practices.count` with the number of matches, read each goal and cite the relevant practices. For display, return the requested document.
+* [ ] When changing code, read [Architecture](#3-architecture) and the [engineering rules](#51-engineering-rules), inspect the script, make the change and rerun tests.
 
-### 6.4 Agent Skills specification
+## 7. Evaluation
 
-[Agent Skills specification][8], the format this skill follows.
+Use the [evaluation cases](evals/evals.json) to assess a person or agent.
 
-  [8]: https://agentskills.io/specification
+* [ ] Choose a case. Keep the expected result and assertions private.
+* [ ] Start a fresh session with the skill, the case prompt and the files listed in the case. The evaluator runs the tests and provides access to the working CLI.
+* [ ] Collect the response. Compare the IDs and quoted goals with the bundled data.
+* [ ] Record PASS or FAIL for each assertion before starting another case.
 
-### 6.5 Best practices for skill creators
+## 8. Sources
 
-[Best practices for skill creators][9], Agent Skills.
+### 8.1 Practice reference
 
-  [9]: https://agentskills.io/skill-creation/best-practices
+The U.S. Department of Defense [CMMC Assessment Guide – Level 2, version 2.13](https://dodcio.defense.gov/Portals/0/Documents/CMMC/AssessmentGuideL2v2.pdf) is a reference for checking practice IDs and wording. The bundled file does not identify the edition originally used to compile it. Attribute quotations to the bundled data unless independently verified.
 
-## 7. Procedure
+### 8.2 Engineering references
 
-Read the following in the order presented, checking them off as a task list as you progress.
+The [Exemplar Python skill](https://github.com/andmigque/exemplar-python/blob/main/exemplar-python/SKILL.md) and [engineering rules](https://github.com/andmigque/exemplar-python/blob/main/exemplar-python/rules/rules.md) define the implementation conventions. The [Exemplar FedRAMP skill](https://github.com/andmigque/exemplar-fedramp/blob/main/exemplar-fedramp/SKILL.md) provides the related search and reporting pattern.
 
-* [ ] Read SKILL.md
-* [ ] Read [4.1 Rules file](#41-rules-file)
-* [ ] Read [6.1 Exemplar Python skill](#61-exemplar-python-skill) and [6.2 Exemplar Python rules](#62-exemplar-python-rules)
-* [ ] Read [6.3 Exemplar FedRAMP skill](#63-exemplar-fedramp-skill)
-* [ ] Read [6.4 Agent Skills specification](#64-agent-skills-specification) and [6.5 Best practices for skill creators](#65-best-practices-for-skill-creators)
-* [ ] Activate `.venv`, or create it with [1.1 Python](#11-python) when it is missing
-* [ ] Run [2.1 Search](#21-search) with the user's terms
-* [ ] Run [2.2 Show](#22-show) when the user wants every practice
-* [ ] Read [5.1 Output reference](#51-output-reference) and [5.2 Data reference](#52-data-reference) when a field or exit code is unclear
-* [ ] Check the result against each rule in [4.1 Rules file](#41-rules-file), then report to the user
+### 8.3 Skill format
+
+[Agent Skills specification](https://agentskills.io/specification) and [best practices for skill creators](https://agentskills.io/skill-creation/best-practices).

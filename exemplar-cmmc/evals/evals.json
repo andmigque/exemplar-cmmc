@@ -1,0 +1,33 @@
+{
+  "skill_name": "exemplar-cmmc",
+  "evals": [
+    {
+      "id": 1,
+      "prompt": "evals/prompt_exact_id.md",
+      "files": [
+        "rules/search.md"
+      ],
+      "expected_output": "One match, AC.L2-3.1.1.",
+      "assertions": [
+        "The count is 1.",
+        "Only AC.L2-3.1.1 is cited.",
+        "Each citation gives the domain name and short description.",
+        "Every goal matches the bundled practice text verbatim."
+      ]
+    },
+    {
+      "id": 2,
+      "prompt": "evals/prompt_typo.md",
+      "files": [
+        "rules/search.md"
+      ],
+      "expected_output": "Two matches, IA.L2-3.5.3 and MA.L2-3.7.5.",
+      "assertions": [
+        "The count is 2.",
+        "IA.L2-3.5.3 precedes MA.L2-3.7.5 in the answer.",
+        "Each citation gives the domain name and short description.",
+        "Every goal matches the bundled practice text verbatim."
+      ]
+    }
+  ]
+}

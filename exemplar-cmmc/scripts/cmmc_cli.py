@@ -1,11 +1,11 @@
 """Search the CMMC Level 2 practices.
 
-The practices ship with the skill under config. Every run validates them
+The practices ship with the skill under data/. Every run validates them
 against their schema, then searches them with plain-text terms. Every run prints one JSON object to
 standard output, except `show`, which prints the practice document itself.
 
-    python3 scripts/cmmc_cli.py search "multifactor" "AC.L2-3.1.1"
-    python3 scripts/cmmc_cli.py show practices
+    .venv/bin/python scripts/cmmc_cli.py search "multifactor" "AC.L2-3.1.1"
+    .venv/bin/python scripts/cmmc_cli.py show practices
 """
 
 from __future__ import annotations
@@ -17,6 +17,10 @@ import re
 import sys
 from dataclasses import asdict, dataclass
 from pathlib import Path
+from typing import TYPE_CHECKING
+
+if TYPE_CHECKING:
+    from jsonschema import ValidationError
 
 EXIT_OK = 0
 EXIT_USAGE = 2
@@ -24,22 +28,9 @@ EXIT_FAILED = 5
 EXIT_MISSING_DEPENDENCY = 6
 EXIT_INVALID = 7
 
-try:
-    from jsonschema import Draft202012Validator, ValidationError
-except ImportError as error:
-    # Printed here, outside main: the import fails before main is defined, so
-    # main cannot report it. The report keeps the JSON-on-stdout contract.
-    _INSTALL = "python3 -m venv .venv && source .venv/bin/activate && pip install jsonschema"
-    print(f"jsonschema is missing ({error}). Install it: {_INSTALL}", file=sys.stderr)
-    print(json.dumps({
-        "status": "failed",
-        "error": f"jsonschema is missing ({error}). From the skill folder, run: {_INSTALL}",
-    }, indent=2))
-    sys.exit(EXIT_MISSING_DEPENDENCY)
-
 SKILL_ROOT = Path(__file__).resolve().parent.parent
-PRACTICES_FILE = SKILL_ROOT / "config" / "practices.json"
-SCHEMA_FILE = SKILL_ROOT / "config" / "practices.schema.json"
+PRACTICES_FILE = SKILL_ROOT / "data" / "practices.json"
+SCHEMA_FILE = SKILL_ROOT / "schema" / "practices.schema.json"
 DOCUMENTS = {"practices": PRACTICES_FILE}
 
 FUZZY_CUTOFF = 0.85
@@ -173,11 +164,17 @@ class SchemaValidator:
 
         Args:
             data: The parsed practice data.
-            schema: The parsed schema that ships beside it.
+            schema: The bundled JSON Schema.
+
+        Returns:
+            None when the practices pass all validation checks.
 
         Raises:
-            SchemaError: If the data violates the schema.
+            ImportError: If the JSON Schema validator is unavailable.
+            SchemaError: If the data violates the schema or has inconsistent IDs or domains.
         """
+        from jsonschema import Draft202012Validator
+
         errors = sorted(
             Draft202012Validator(schema).iter_errors(data),
             key=lambda error: [str(part) for part in error.path],
@@ -190,6 +187,19 @@ class SchemaValidator:
             )
             noun = "violation" if len(errors) == 1 else "violations"
             raise SchemaError(f"{PRACTICES_FILE.name} has {len(errors)} schema {noun}: {shown}")
+
+        domains = {entry["code"]: entry["name"] for entry in data["domains"]}
+        if len(domains) != len(data["domains"]):
+            raise SchemaError("Duplicate domain code")
+        seen = set()
+        for practice in data["practices"]:
+            practice_id = practice["id"]
+            if practice_id in seen:
+                raise SchemaError(f"Duplicate practice ID: {practice_id}")
+            seen.add(practice_id)
+            code = practice["domain"]
+            if not practice_id.startswith(code + ".") or domains.get(code) != practice["domain_name"]:
+                raise SchemaError(f"Inconsistent domain for {practice_id}")
 
     # Private because only validate() turns violations into a report message.
     @staticmethod
@@ -230,13 +240,16 @@ class TermMatcher:
     ('multifactr',)
     """
 
-    def __init__(self, terms: tuple[str, ...], corpus: str):
+    def __init__(self, terms: tuple[str, ...], corpus: str) -> None:
         """Compile one pattern per term against the words of the corpus.
 
         Args:
             terms: The search terms, as the user typed them.
             corpus: All text that will be searched; its words are the
                 vocabulary for typo tolerance.
+
+        Returns:
+            None. Stores the compiled patterns on this matcher.
 
         Raises:
             Nothing.
@@ -378,7 +391,7 @@ class CommandLine:
                 f"  {EXIT_USAGE}  invalid arguments, or no search term\n"
                 f"  {EXIT_FAILED}  failed: the practice data or schema is missing or unreadable\n"
                 f"  {EXIT_MISSING_DEPENDENCY}  jsonschema is not installed\n"
-                f"  {EXIT_INVALID}  invalid: the practice data fails its schema\n"
+                f"  {EXIT_INVALID}  invalid: the practice data fails validation\n"
                 "\nexamples:\n"
                 '  cmmc_cli.py search "multifactor" "AC.L2-3.1.1"\n'
                 "  cmmc_cli.py show practices"
@@ -413,8 +426,8 @@ def main() -> int:
     report and also writes its reason to standard error.
 
     Returns:
-        0 on success, 5 when the data or schema cannot be read, 7 when the
-        data fails its schema.
+        0 on success, 5 when the data or schema cannot be read, 6 when the
+        validator is unavailable, and 7 when practice validation fails.
 
     Raises:
         SystemExit: With status 2 when the arguments are invalid.
@@ -428,11 +441,17 @@ def main() -> int:
         SchemaValidator.validate(data, schema)
         report.update(info=asdict(PracticeData.info(data)))
         if command.action == "show":
-            # Printed here and returned early: show's output is the document itself, not a report.
-            print(DOCUMENTS[command.document].read_text(encoding="utf-8"), end="")
+            # Preserve the original encoding and line endings on every platform.
+            sys.stdout.buffer.write(DOCUMENTS[command.document].read_bytes())
             return EXIT_OK
         report.update(terms=list(command.terms))
         report.update(practices=asdict(PracticeSearch.search(data, command.terms)))
+    except ImportError as error:
+        report.update(
+            status="failed",
+            error=f"Cannot load jsonschema ({error}). Follow SKILL.md section 1.5.",
+        )
+        exit_status = EXIT_MISSING_DEPENDENCY
     except SchemaError as error:
         report.update(status="invalid", error=str(error))
         exit_status = EXIT_INVALID

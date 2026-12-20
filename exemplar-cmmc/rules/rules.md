@@ -1,47 +1,97 @@
 # Rules
 
-## 1. Search
+## 1. Readability
 
-### 1.1 Read-only
+### 1.1 Operate on record objects
 
-#### 1.1.1 Search and show read `config/cmmc` and write nothing.
+#### 1.1.1 Print in main
 
-#### 1.1.2 Change the practice data only when the user asks, and validate it against the schema after the change.
+Do not use print statements outside the main method.
 
-### 1.2 Validation
+#### 1.1.2 Object oriented programming
 
-#### 1.2.1 Validate the practice data against its schema before every search and show.
+Use object oriented programming.
 
-#### 1.2.2 On exit 7, report the violations to the user and quote nothing from the data.
+#### 1.1.3 No text processing pipeline
 
-### 1.3 Every match
+Do not build a unix text processing pipeline.
 
-#### 1.3.1 `count` equals the number of matching practices, and every match is listed.
+### 1.2 Pure functions and side effects
 
-## 2. Citation
+#### 1.2.1 Pure functions
 
-### 2.1 Practices
+A pure function accepts input(s) and returns the same values for those input(s).
 
-#### 2.1.1 Cite the practice ID, the domain name, and the short description of every finding.
+#### 1.2.2 Side effects
 
-#### 2.1.2 Quote the goal word for word from the report.
+A side effect operates on state external to the function.
 
-### 2.2 Scope
+#### 1.2.3 Separate pure functions from side effects
 
-#### 2.2.1 Answer from the 110 Level 2 practices; the data holds nothing else.
+Separate pure functions from side effect functions.
 
-#### 2.2.2 A match locates a practice; read its goal in full before answering.
+### 1.3 Private methods
 
-## 3. Completion
+#### 1.3.1 Comment private methods
 
-### 3.1 Done
+Add a comment above each private method stating why it is private.
 
-#### 3.1.1 The task is complete when the script exits 0 and the user has the count, and every practice that answers the question.
+### 1.4 Main
 
-### 3.2 Failures
+#### 1.4.1 Execution order
 
-#### 3.2.1 On exit 2, correct the command: give at least one term, or `show practices`.
+Main calls each method directly, in execution order.
 
-#### 3.2.2 On exit 5, give the user the error; the practice data or schema is missing or unreadable.
+#### 1.4.2 CLI entry point
 
-#### 3.2.3 On exit 6, run SKILL.md section 1.1 and run the command again.
+Define exactly one top-level `main()` in each `<name>_cli.py` file.
+
+### 1.5 Single point of change
+
+#### 1.5.1 One change, one place
+
+Don't write code that makes us change multiple places for one change.
+
+### 1.6 File size
+
+#### 1.6.1 Line limit
+
+Keep every file at 1,000 lines or fewer, as counted by `wc -l`.
+
+#### 1.6.2 Role cohesion
+
+Under the limit, keep one file. Group top-level declarations of the same role together within each file. Records, exceptions, classes, and main may appear in any group order.
+
+#### 1.6.3 Split the file
+
+When that file exceeds the limit, split it into `records.py`, `exceptions.py`, `classes.py`, and `<name>_cli.py`.
+
+#### 1.6.4 Split a module into a package
+
+When a module exceeds the limit, replace it with a package of the same name (`records/`, `exceptions/`, `classes/`, `cli/`), with one module per concern.
+
+#### 1.6.5 Repeat at every depth
+
+Apply 1.6.4 again inside each package, at every depth.
+
+#### 1.6.6 Re-export from `__init__.py`
+
+Each `__init__.py` re-exports the package's public names, so a split never changes an import elsewhere.
+
+### 1.7 None
+
+#### 1.7.1 Never assign None
+
+Never assign `None`.
+
+## 2. Tooling
+
+### 2.1 Docstrings
+
+#### 2.1.1 Docstring contents
+
+Every function and method has an IDE-ready docstring: a summary line, then Args, Returns, and Raises.
+
+#### 2.1.2 Private methods
+
+Private methods included.

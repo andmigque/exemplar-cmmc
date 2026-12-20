@@ -7,10 +7,10 @@
 | 0 | `ok` | Searched or shown |
 | 2 | — | Invalid arguments, or no search term; usage on standard error, no JSON |
 | 5 | `failed` | The practice data or schema is missing or unreadable |
-| 6 | `failed` | jsonschema is not installed; run SKILL.md section 1.1 |
-| 7 | `invalid` | The practice data fails its schema; nothing quoted |
+| 6 | `failed` | jsonschema is not installed; run SKILL.md section 1.5 |
+| 7 | `invalid` | The practice data fails validation; nothing quoted |
 
-Every status except `ok` carries `error`, which also goes to standard error. `show` prints the data file itself on exit 0 and a JSON report on every other exit.
+Failures with exit codes 5, 6 and 7 include an `error` field and write the message to standard error. Exit 2 writes usage information to standard error only. On success, `show` returns the original data file.
 
 ## 2. Fields
 
@@ -29,7 +29,7 @@ Every status except `ok` carries `error`, which also goes to standard error. `sh
 - `terms`: the terms found in the practice.
 - `fields`: the searched fields the terms hit, in the order `id`, `short_description`, `goal`, `domain`, `domain_name`.
 
-Practices that hold more terms come first; ties keep the order of the data file. [data.md](data.md) gives the source of each field.
+Practices that hold more terms come first; ties keep the order of the data file. [data.md](../data/data.md) gives the source of each field.
 
 ### 2.3 Order
 
@@ -37,12 +37,14 @@ Fields appear as the run reaches them. A run that stops early carries everything
 
 ## 3. Examples
 
+Examples use the Linux interpreter path. On Windows, use the interpreter shown in [Quick Start](../SKILL.md#22-windows).
+
 Every value is from a real run; paths are shortened to the skill folder.
 
 ### 3.1 ok (search)
 
 ```bash
-python3 scripts/cmmc_cli.py search "multifactor", "AC.L2-3.1.1"
+.venv/bin/python scripts/cmmc_cli.py search "multifactor", "AC.L2-3.1.1"
 ```
 
 ```json
@@ -108,7 +110,7 @@ python3 scripts/cmmc_cli.py search "multifactor", "AC.L2-3.1.1"
 ### 3.2 ok (search for a number)
 
 ```bash
-python3 scripts/cmmc_cli.py search "3.1.1"
+.venv/bin/python scripts/cmmc_cli.py search "3.1.1"
 ```
 
 `practices` holds one match, `AC.L2-3.1.1`, with `fields` `["id"]`. `AC.L2-3.1.10` through `AC.L2-3.1.19` are skipped, because terms match whole words.
@@ -116,7 +118,7 @@ python3 scripts/cmmc_cli.py search "3.1.1"
 ### 3.3 usage
 
 ```bash
-python3 scripts/cmmc_cli.py search ","
+.venv/bin/python scripts/cmmc_cli.py search ","
 ```
 
 Exit 2, standard error only:
@@ -132,7 +134,7 @@ cmmc_cli.py: error: search needs at least one term
 {
   "status": "failed",
   "command": "search",
-  "error": "Cannot read config/practices.json: [Errno 2] No such file or directory: 'config/practices.json'"
+  "error": "Cannot read data/practices.json: [Errno 2] No such file or directory: 'data/practices.json'"
 }
 ```
 
@@ -153,6 +155,7 @@ From a data file with its first ID changed to `AC-3.1.1` and its last practice r
 ```json
 {
   "status": "failed",
-  "error": "jsonschema is missing (No module named 'jsonschema'). From the skill folder, run: python3 -m venv .venv && source .venv/bin/activate && pip install jsonschema"
+  "command": "search",
+  "error": "Cannot load jsonschema (No module named 'jsonschema'). Follow SKILL.md section 1.5."
 }
 ```
