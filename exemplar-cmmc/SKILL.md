@@ -8,9 +8,17 @@ compatibility: Requires Python 3.12 or 3.13 and jsonschema. Runs locally on Linu
 
 Use the bundled data to answer questions about CMMC Level 2 practices. Give the practice ID, domain name, short description and exact goal for each finding. A text match locates a practice. Read the full goal before drawing a conclusion.
 
+For searches and full practice listings, follow [6.1 CMMC lookup](#61-cmmc-lookup). For development, follow the Exemplar Python procedure at the start of [section 6](#6-procedure). Evaluators use [case 3](evals/evals.json) in a disposable skill copy for [developer evaluation](#7-evaluation). Cases 1 and 2 use [lookup evaluation](#71-cmmc-lookup-evaluation).
+
+You are a software engineer delivering exemplar Python.
+You write your code in the simplest, most readable format possible.
+You do this by splitting your primary runnable file into records, classes, exceptions, and CLIs.
+
+Architecture describes what the system must do. Rules describe the constraints placed on the system. Implementation describes how the system realizes the what within the constraints placed upon it.
+
 ## 1. Prerequisites
 
-Start in the skill folder containing `SKILL.md` and `scripts/`. Follow the setup for your platform once, then install the dependency in [1.5](#15-python-dependency).
+Run the lines for your platform once, from the skill folder.
 
 ### 1.1 Debian 13
 
@@ -54,6 +62,8 @@ py -3.13 -m venv .venv
 
 ### 1.5 Python dependency
 
+Complete this step after creating `.venv` and before running the tests.
+
 The CLI requires `jsonschema`. Python’s standard library parses JSON but lacks a JSON Schema Draft 2020-12 validator. Under [SPEC 3.4.1](../SPEC.md#34-development), reuse this implementation to validate the bundled practice data. A missing validator produces exit 6.
 
 Linux
@@ -70,22 +80,27 @@ Windows PowerShell
 
 ## 2. Quick Start
 
-Activate the environment at the start of each session. Run the tests first. If a test fails, stop and report the failure. After the tests pass, choose either search or display. No host audit or elevated privileges are required for either operation.
+Run every command from the skill folder, with the Python in `.venv`. Only the `.venv` invocation works with sudo. Run the scripts only after the tests pass.
 
 ### 2.1 Linux
 
+Activate `.venv`, before every session:
+
 ```bash
 source .venv/bin/activate
+```
+
+Run the tests:
+
+```bash
 .venv/bin/python -m unittest
 ```
 
-Search by term or ID.
+Run the scripts:
 
 ```bash
 .venv/bin/python scripts/cmmc_cli.py search "multifactor" "AC.L2-3.1.1" "Media Protection"
 ```
-
-Display all practices.
 
 ```bash
 .venv/bin/python scripts/cmmc_cli.py show practices
@@ -93,21 +108,26 @@ Display all practices.
 
 ### 2.2 Windows
 
+Activate `.venv`, before every session:
+
 ```powershell
 .venv\Scripts\Activate.ps1
-.venv\Scripts\python.exe -m unittest
 ```
 
-Search by term or ID.
+Run the tests:
 
 ```powershell
-.venv\Scripts\python.exe scripts\cmmc_cli.py search "multifactor" "AC.L2-3.1.1" "Media Protection"
+.venv\Scripts\python -m unittest
 ```
 
-Display all practices.
+Run the scripts:
 
 ```powershell
-.venv\Scripts\python.exe scripts\cmmc_cli.py show practices
+.venv\Scripts\python scripts\cmmc_cli.py search "multifactor" "AC.L2-3.1.1" "Media Protection"
+```
+
+```powershell
+.venv\Scripts\python scripts\cmmc_cli.py show practices
 ```
 
 ### 2.3 Search and display
@@ -120,21 +140,50 @@ A successful search returns one JSON report. A successful display returns the va
 
 ## 3. Architecture
 
-The [CLI implementation](scripts/cmmc_cli.py) keeps four roles in one file. Group related declarations together when changing it.
+Split your code into four roles: records, classes, exceptions, and CLIs.
+Apply the single responsibility principle: each record, class, exception, and CLI handles exactly one concern.
+Those concerns are, in order: the shape of the data, the work that produces the data, the failures the work reports, and the way the program runs.
+
+- A new field goes in the record.
+- A new rule or system call goes in the class.
+- A new failure goes in an exception.
+- A new flag or output format goes in the CLI.
+
+Each change stays inside one role, so the edit is small, the review covers one concern, and the other roles keep working as tested.
 
 ### 3.1 Records
 
-Frozen dataclasses carry command arguments, document information, practice matches and the result count. Add fields to the corresponding record.
+Records handle the shape of the data. A record is an immutable, transparent carrier of data: its fields are its whole state and its whole interface. Equality is by value, so two records with equal fields are interchangeable. Its only behavior is what Python derives from the field list: the constructor, equality, hashing, and repr of a frozen dataclass.
 
 ### 3.2 Classes
 
-`PracticeData` loads JSON. `SchemaValidator` checks its structure and consistency. `TermMatcher` normalizes and matches terms. `PracticeSearch` collects and ranks results.
+Classes handle the work that produces the data. A class encapsulates one domain concern: the rules that govern it, the calls that reach the outside world, and the handling of their failures. It takes typed inputs and returns records. Its state, when it has any, is private and changes only through methods that enforce its invariants.
 
 ### 3.3 Exceptions
 
-`DataError` reports unreadable or malformed documents. `SchemaError` reports invalid practice data. Both stop the command before any practice is quoted.
+Exceptions handle the failures the work reports. An exception names one failure a class can raise. The class catches the low-level error where it happens and raises its own exception, so callers catch the failure by name and the original error stays attached for debugging. Any exception a class does not document is a bug, and it crashes with its full traceback.
 
 ### 3.4 CLIs
+
+CLIs handle the way the program runs. A CLI is the program’s entry point and its boundary with the operating system. It converts command-line arguments into typed values, calls classes in execution order, and hands each record to the next step. It catches the exceptions its classes document, writes results to standard output and those failures to standard error, and sets the exit status. Its logic is sequence and branching on outcomes; the rules live in the classes it calls.
+
+### 3.5 CMMC implementation
+
+The [CLI implementation](scripts/cmmc_cli.py) keeps four roles in one file. Group related declarations together when changing it.
+
+#### 3.5.1 Records
+
+Frozen dataclasses carry command arguments, document information, practice matches and the result count. Add fields to the corresponding record.
+
+#### 3.5.2 Classes
+
+`PracticeData` loads JSON. `SchemaValidator` checks its structure and consistency. `TermMatcher` normalizes and matches terms. `PracticeSearch` collects and ranks results.
+
+#### 3.5.3 Exceptions
+
+`DataError` reports unreadable or malformed documents. `SchemaError` reports invalid practice data. Both stop the command before any practice is quoted.
+
+#### 3.5.4 CLIs
 
 `CommandLine` parses the arguments. The single entry point, `main()`, coordinates validation and output, writes diagnostics to standard error and returns an exit status.
 
@@ -142,7 +191,38 @@ Frozen dataclasses carry command arguments, document information, practice match
 
 ### 4.1 Never set None
 
-Never assign `None`. See [engineering rule 1.7.1](rules/rules.md#171-never-assign-none).
+> [!IMPORTANT]
+> Never assign `None`.
+
+NULL is “a value that is not a value.” Every popular language has one, under many names: NULL, nil, null, Nothing, nullptr. Python calls it `None`. It causes seven problems.
+
+#### 4.1.1 It escapes the type system
+
+Any reference can hold null, so a call that passes type checking still fails at runtime.
+
+#### 4.1.2 It makes code sloppy
+
+Every value needs a defensive check, and code starts treating null and empty as the same thing.
+
+#### 4.1.3 It gets special treatment
+
+Languages grant null privileges no other value gets: C++ accepts `0` as a pointer, and C ends every string at a zero byte, which leads to buffer overflows.
+
+#### 4.1.4 It makes APIs ambiguous
+
+When null means both “absent” and a stored value, the caller can’t tell which one it received.
+
+#### 4.1.5 It amplifies other language flaws
+
+Java’s automatic unboxing turns a null `Integer` into a runtime crash on a line that looks safe.
+
+#### 4.1.6 It is hard to debug
+
+In C++, a change as small as making a method virtual moves the crash to a different line.
+
+#### 4.1.7 It can’t nest
+
+One null can’t express two levels of absence, such as “never looked up” and “looked up and found empty.”
 
 ### 4.2 Bundled data
 
@@ -158,9 +238,15 @@ Keep the goal wording intact. The match count describes the returned practices. 
 
 ## 5. Rules
 
-### 5.1 Engineering rules
+Rules are categorized by area of concern, such as readability, tooling, or environment.
+Architecture is not a Rule.
+Rules do not require a source or a cite.
 
-Apply the [readability and tooling rules](rules/rules.md) when editing the implementation.
+### 5.1 Rules file
+
+[rules.md][4] holds the readability and tooling rules.
+
+  [4]: rules/rules.md
 
 ### 5.2 Search rules
 
@@ -168,33 +254,81 @@ Follow the [search, citation and completion rules](rules/search.md). The [output
 
 ## 6. Procedure
 
-* [ ] Complete [prerequisites](#1-prerequisites) when needed.
+Do the following in the order presented, checking them off as a task list as you progress.
+
+* [ ] Install Python for your platform in [1. Prerequisites](#1-prerequisites)
+* [ ] Create `.venv` for your platform in [1. Prerequisites](#1-prerequisites)
+* [ ] Activate `.venv` with [2.1 Linux](#21-linux) or [2.2 Windows](#22-windows)
+* [ ] Run the tests with [2.1 Linux](#21-linux) or [2.2 Windows](#22-windows)
+* [ ] Run the scripts with [2.1 Linux](#21-linux) or [2.2 Windows](#22-windows)
+* [ ] Read [5.1 Rules file](#51-rules-file)
+* [ ] Read the scripts in `scripts/`
+* [ ] Write the code
+* [ ] Check the code against each rule in [5.1 Rules file](#51-rules-file)
+
+### 6.1 CMMC lookup
+
+* [ ] Complete [setup](#1-prerequisites) for your platform, including [the dependency](#15-python-dependency), if needed.
 * [ ] Review the [search rules](#52-search-rules).
-* [ ] Activate the environment and run the tests for [Linux](#21-linux) or [Windows](#22-windows). Continue only on success.
-* [ ] Use search for the requested terms or display for the complete document.
+* [ ] Activate the environment for [Linux](#21-linux) or [Windows](#22-windows).
+* [ ] Run the tests. Stop and report any failures.
+* [ ] Choose one command from Quick Start. Search for the requested terms or display the complete document. Neither command needs elevated privileges.
 * [ ] Check the exit status. On failure, follow the [failure instructions](rules/search.md#32-failures) and the [validation rule](rules/search.md#12-validation).
 * [ ] For a search, compare `practices.count` with the number of matches, read each goal and cite the relevant practices. For display, return the requested document.
-* [ ] When changing code, read [Architecture](#3-architecture) and the [engineering rules](#51-engineering-rules), inspect the script, make the change and rerun tests.
 
 ## 7. Evaluation
 
-Use the [evaluation cases](evals/evals.json) to assess a person or agent.
+Evaluate a developer, a person or an agent, with a case from [evals/evals.json](evals/evals.json).
+The developer sees only the case's prompt file and the files it lists, never `scripts/`, `tests/`, or the expected output.
 
-* [ ] Choose a case. Keep the expected result and assertions private.
+Do the following in the order presented, checking them off as a task list as you progress.
+
+* [ ] Pick a case in [evals/evals.json](evals/evals.json)
+* [ ] Start a new session for the developer, with only `SKILL.md` and `rules/rules.md`
+* [ ] Give the developer the prompt file named in the case's `prompt`
+* [ ] Give the developer the files listed in the case's `files`
+* [ ] Save the developer's script in `generated/`, under the name given in the case's `expected_output`
+* [ ] Run the tests with [2.1 Linux](#21-linux) or [2.2 Windows](#22-windows)
+* [ ] Read PASS or FAIL for each test listed in the case's `assertions`
+* [ ] Delete `generated/` before the next case
+
+For the three case 3 output assertions, the evaluator runs the submitted script in `generated/` with the arguments listed in each assertion and checks its output before cleanup.
+
+### 7.1 CMMC lookup evaluation
+
+Cases 1 and 2 assess answers to lookup requests. They produce written responses. Case 3 uses the developer checklist above. Use a disposable skill copy for case 3 so that cleanup affects only the case output.
+
+* [ ] Choose case 1 or 2. Keep the expected result and assertions private.
 * [ ] Start a fresh session with the skill, the case prompt and the files listed in the case. The evaluator runs the tests and provides access to the working CLI.
 * [ ] Collect the response. Compare the IDs and quoted goals with the bundled data.
 * [ ] Record PASS or FAIL for each assertion before starting another case.
 
 ## 8. Sources
 
-### 8.1 Practice reference
+Text that requires attribution to someone other than the author of the repository requires a source or a cite.
+
+### 8.1 The worst mistake of computer science
+
+[The worst mistake of computer science][5], Lucid Software tech blog, August 31, 2015.
+
+  [5]: https://lucid.co/techblog/2015/08/31/the-worst-mistake-of-computer-science
+
+### 8.2 Agent Skills specification
+
+[Specification][6], Agent Skills, updated August 4, 2026.
+
+  [6]: https://agentskills.io/specification
+
+### 8.3 Rethinking skills and prompts for GPT-6 Astra
+
+[Rethinking skills and prompts for GPT-6 Astra][7], OpenAI Developers blog.
+
+  [7]: https://developers.openai.com/blog/rethinking-skills-and-prompts-for-gpt-6-astra
+
+### 8.4 Practice reference
 
 The U.S. Department of Defense [CMMC Assessment Guide – Level 2, version 2.13](https://dodcio.defense.gov/Portals/0/Documents/CMMC/AssessmentGuideL2v2.pdf) is a reference for checking practice IDs and wording. The bundled file does not identify the edition originally used to compile it. Attribute quotations to the bundled data unless independently verified.
 
-### 8.2 Engineering references
+### 8.5 Engineering references
 
 The [Exemplar Python skill](https://github.com/andmigque/exemplar-python/blob/main/exemplar-python/SKILL.md) and [engineering rules](https://github.com/andmigque/exemplar-python/blob/main/exemplar-python/rules/rules.md) define the implementation conventions. The [Exemplar FedRAMP skill](https://github.com/andmigque/exemplar-fedramp/blob/main/exemplar-fedramp/SKILL.md) provides the related search and reporting pattern.
-
-### 8.3 Skill format
-
-[Agent Skills specification](https://agentskills.io/specification) and [best practices for skill creators](https://agentskills.io/skill-creation/best-practices).

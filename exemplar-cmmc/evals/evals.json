@@ -28,6 +28,32 @@
         "Each citation gives the domain name and short description.",
         "Every goal matches the bundled practice text verbatim."
       ]
+    },
+    {
+      "id": 3,
+      "prompt": "evals/prompt_cmmc_cli.md",
+      "files": [
+        "data/practices.json",
+        "schema/practices.schema.json",
+        "rules/search.md",
+        "outputs/output.md"
+      ],
+      "expected_output": "A single Python script saved as generated/cmmc_cli.py. It supports search and show practices using the skill folder as the parent of generated/.",
+      "assertions": [
+        "tests.test_scripts.ScriptRulesTest.test_imports_standard_library passes for generated/cmmc_cli.py",
+        "tests.test_scripts.ScriptRulesTest.test_never_assigns_none passes for generated/cmmc_cli.py",
+        "tests.test_scripts.ScriptRulesTest.test_role_cohesion passes for generated/cmmc_cli.py",
+        "tests.test_scripts.ScriptRulesTest.test_cli_entry_point passes for generated/cmmc_cli.py",
+        "tests.test_scripts.ScriptRulesTest.test_records_are_frozen passes for generated/cmmc_cli.py",
+        "tests.test_scripts.ScriptRulesTest.test_print_only_in_main passes for generated/cmmc_cli.py",
+        "tests.test_scripts.ScriptRulesTest.test_docstring_sections passes for generated/cmmc_cli.py",
+        "tests.test_scripts.ScriptRulesTest.test_private_methods_commented passes for generated/cmmc_cli.py",
+        "tests.test_scripts.ScriptRulesTest.test_line_limit passes for generated/cmmc_cli.py",
+        "tests.test_scripts.ScriptRulesTest.test_no_text_pipeline passes for generated/cmmc_cli.py",
+        "Showing practices reproduces data/practices.json byte for byte.",
+        "Searching for 3.1.1 returns only AC.L2-3.1.1.",
+        "Searching for multifactr returns IA.L2-3.5.3 followed by MA.L2-3.7.5."
+      ]
     }
   ]
 }
