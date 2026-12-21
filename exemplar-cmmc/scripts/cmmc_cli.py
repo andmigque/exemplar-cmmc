@@ -261,7 +261,7 @@ class TermMatcher:
 
     @staticmethod
     def normalize(text: str) -> str:
-        """Return text case folded, with punctuation and spaces collapsed to single spaces.
+        """Return case-folded words separated by single spaces.
 
         Args:
             text: Any text.
@@ -275,7 +275,7 @@ class TermMatcher:
         >>> TermMatcher.normalize("AC.L2-3.1.1")
         'ac l2 3 1 1'
         """
-        return re.sub(r"[\W_]+", " ", text.casefold())
+        return re.sub(r"[\W_]+", " ", text.casefold()).strip()
 
     def hits(self, text: str) -> tuple[str, ...]:
         """Return the terms that appear in the text, in the order the user gave them.
@@ -370,7 +370,8 @@ class CommandLine:
     def parse(argv: list[str]) -> CommandRecord:
         """Return the command line as typed values.
 
-        Search terms may be separated by spaces, commas, or both.
+        Search terms may be separated by spaces, commas, or both. Keep
+        the first spelling of each distinct sequence of searchable words.
 
         Args:
             argv: The arguments after the program name.
@@ -403,17 +404,17 @@ class CommandLine:
         show = actions.add_parser("show", help="print the practice data as JSON")
         show.add_argument("document", choices=sorted(DOCUMENTS))
         arguments = parser.parse_args(argv)
-        terms = tuple(dict.fromkeys(
-            part.strip()
-            for term in getattr(arguments, "terms", [])
-            for part in term.split(",")
-            if part.strip()
-        ))
+        terms: dict[str, str] = {}
+        for argument in getattr(arguments, "terms", ()):
+            for part in argument.split(","):
+                normalized = TermMatcher.normalize(part)
+                if normalized:
+                    terms.setdefault(normalized, part.strip())
         if arguments.action == "search" and not terms:
             parser.error("search needs at least one term")
         return CommandRecord(
             action=arguments.action,
-            terms=terms,
+            terms=tuple(terms.values()),
             document=getattr(arguments, "document", ""),
         )
 
@@ -424,6 +425,9 @@ def main() -> int:
     Every run validates the practice data against its schema first. search
     prints one JSON report; show prints the document. A failure prints a JSON
     report and also writes its reason to standard error.
+
+    Args:
+        None.
 
     Returns:
         0 on success, 5 when the data or schema cannot be read, 6 when the
@@ -460,7 +464,7 @@ def main() -> int:
         exit_status = EXIT_FAILED
     if exit_status != EXIT_OK:
         print(report["error"], file=sys.stderr)
-    print(json.dumps(report, indent=2, ensure_ascii=False))
+    print(json.dumps(report, indent=2, ensure_ascii=True))
     return exit_status
 
 
