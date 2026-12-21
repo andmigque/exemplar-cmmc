@@ -10,7 +10,9 @@
 | 6 | `failed` | jsonschema is not installed; run SKILL.md section 1.5 |
 | 7 | `invalid` | The practice data fails validation; nothing quoted |
 
-Failures with exit codes 5, 6 and 7 include an `error` field and write the message to standard error. Exit 2 writes usage information to standard error only. On success, `show` returns the original data file.
+Exit 5 also covers a schema definition that fails the Draft 2020-12 schema check. Exit 7 covers practice data that fails validation against a usable schema, including an ID outside the [reviewed list](../data/data.md#31-practice-ids).
+
+Failures with exit codes 5, 6 and 7 include an `error` field and write the message to standard error. Exit 2 writes usage information to standard error only. On success, `show` returns the exact bytes used for validation, including the original line endings.
 
 ## 2. Fields
 
@@ -146,7 +148,7 @@ From a data file with its first ID changed to `AC-3.1.1` and its last practice r
 {
   "status": "invalid",
   "command": "search",
-  "error": "practices.json has 2 schema violations: practices: fails minItems 110; practices.0.id: 'AC-3.1.1' does not match '^[A-Z]{2}\\\\.L2-3\\\\.[0-9]{1,2}\\\\.[0-9]{1,2}$'"
+  "error": "practices.json has 2 schema violations: practices: fails minItems 110; practices.0.id: value is outside the allowed set"
 }
 ```
 
