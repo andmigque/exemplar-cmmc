@@ -64,11 +64,20 @@ class SkillReader:
 
         Args:
             root: The skill folder, which holds SKILL.md.
+
+        Returns:
+            Nothing.
+
+        Raises:
+            Nothing.
         """
         self._root = root
 
     def read(self) -> SkillRecord:
         """Return the frontmatter fields, line count, and folders of the skill.
+
+        Args:
+            None.
 
         Returns:
             A SkillRecord for the skill folder.
@@ -116,6 +125,9 @@ class SkillReader:
         Returns:
             True when the first line is "---" and a later line closes the block.
 
+        Raises:
+            Nothing.
+
         >>> SkillReader._has_frontmatter(["---", "name: demo", "---", "# Demo"])
         True
         >>> SkillReader._has_frontmatter(["# Demo"])
@@ -141,6 +153,9 @@ class SkillReader:
         Returns:
             Each top-level key mapped to its value as a string.
 
+        Raises:
+            ValueError: If the closing delimiter is missing.
+
         >>> SkillReader._parse_frontmatter(["---", "name: demo", '  author: "x"', "---"])
         {'name': 'demo'}
         """
@@ -160,6 +175,12 @@ class SkillFolderTest(unittest.TestCase):
     def setUpClass(cls) -> None:
         """Read the skill folder once for every test.
 
+        Args:
+            None.
+
+        Returns:
+            Nothing.
+
         Raises:
             SkillReadError: If the skill folder cannot be read.
         """
@@ -167,6 +188,12 @@ class SkillFolderTest(unittest.TestCase):
 
     def test_skill_md_has_frontmatter(self) -> None:
         """Agent Skills specification, SKILL.md format: "The `SKILL.md` file must contain YAML frontmatter followed by Markdown content."
+
+        Args:
+            None.
+
+        Returns:
+            Nothing.
 
         Raises:
             AssertionError: If SKILL.md does not open with a frontmatter block.
@@ -176,6 +203,12 @@ class SkillFolderTest(unittest.TestCase):
     def test_name_length(self) -> None:
         """Agent Skills specification, name field: "Must be 1-64 characters".
 
+        Args:
+            None.
+
+        Returns:
+            Nothing.
+
         Raises:
             AssertionError: If name is empty or longer than 64 characters.
         """
@@ -184,6 +217,12 @@ class SkillFolderTest(unittest.TestCase):
     def test_name_characters(self) -> None:
         """Agent Skills specification, name field: "May only contain unicode lowercase alphanumeric characters (`a-z`, `0-9`) and hyphens (`-`)".
 
+        Args:
+            None.
+
+        Returns:
+            Nothing.
+
         Raises:
             AssertionError: If name holds any other character.
         """
@@ -191,6 +230,12 @@ class SkillFolderTest(unittest.TestCase):
 
     def test_name_hyphen_ends(self) -> None:
         """Agent Skills specification, name field: "Must not start or end with a hyphen (`-`)".
+
+        Args:
+            None.
+
+        Returns:
+            Nothing.
 
         Raises:
             AssertionError: If name starts or ends with a hyphen.
@@ -202,6 +247,12 @@ class SkillFolderTest(unittest.TestCase):
     def test_name_consecutive_hyphens(self) -> None:
         """Agent Skills specification, name field: "Must not contain consecutive hyphens (`--`)".
 
+        Args:
+            None.
+
+        Returns:
+            Nothing.
+
         Raises:
             AssertionError: If name contains "--".
         """
@@ -209,6 +260,12 @@ class SkillFolderTest(unittest.TestCase):
 
     def test_name_matches_folder(self) -> None:
         """Agent Skills specification, name field: "Must match the parent directory name".
+
+        Args:
+            None.
+
+        Returns:
+            Nothing.
 
         Raises:
             AssertionError: If name differs from the skill folder's name.
@@ -218,6 +275,12 @@ class SkillFolderTest(unittest.TestCase):
     def test_description_length(self) -> None:
         """Agent Skills specification, description field: "Must be 1-1024 characters".
 
+        Args:
+            None.
+
+        Returns:
+            Nothing.
+
         Raises:
             AssertionError: If description is empty or longer than 1024 characters.
         """
@@ -225,6 +288,12 @@ class SkillFolderTest(unittest.TestCase):
 
     def test_compatibility_length(self) -> None:
         """Agent Skills specification, compatibility field: "Must be 1-500 characters if provided".
+
+        Args:
+            None.
+
+        Returns:
+            Nothing.
 
         Raises:
             AssertionError: If compatibility is present and empty or longer than 500 characters.
@@ -237,6 +306,12 @@ class SkillFolderTest(unittest.TestCase):
     def test_skill_md_line_count(self) -> None:
         """Agent Skills specification, progressive disclosure: "Keep your main `SKILL.md` under 500 lines."
 
+        Args:
+            None.
+
+        Returns:
+            Nothing.
+
         Raises:
             AssertionError: If SKILL.md has 500 lines or more, as counted by wc -l.
         """
@@ -244,6 +319,12 @@ class SkillFolderTest(unittest.TestCase):
 
     def test_no_references_folder(self) -> None:
         """SPEC.md 5.2: a skill folder MUST NOT name a folder references.
+
+        Args:
+            None.
+
+        Returns:
+            Nothing.
 
         Raises:
             AssertionError: If the skill folder contains a folder named references.
@@ -253,6 +334,12 @@ class SkillFolderTest(unittest.TestCase):
     def test_folders_on_allowed_list(self) -> None:
         """SPEC.md 5.3: folders in the skill folder are limited to the allowed list.
 
+        Args:
+            None.
+
+        Returns:
+            Nothing.
+
         Raises:
             AssertionError: If the skill folder contains a folder not on the list.
         """
@@ -260,6 +347,12 @@ class SkillFolderTest(unittest.TestCase):
 
     def test_sources_last(self) -> None:
         """SPEC.md 5.8: sources are the last section of SKILL.md.
+
+        Args:
+            None.
+
+        Returns:
+            Nothing.
 
         Raises:
             AssertionError: If the last section of SKILL.md is not Sources.

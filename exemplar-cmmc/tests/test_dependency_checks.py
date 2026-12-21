@@ -15,7 +15,19 @@ class DependencyChecksTest(unittest.TestCase):
     """Run the actual check on isolated example skills."""
 
     def check_skill(self, source: str, documentation: str) -> unittest.TestResult:
-        """Return the result without changing the real skill."""
+        """Run the import check against an isolated example skill.
+
+        Args:
+            source: Python source for the example script.
+            documentation: Contents of the temporary SKILL.md.
+
+        Returns:
+            The test result, including any import violations.
+
+        Raises:
+            OSError: If the example files cannot be created.
+            test_scripts.ScriptReadError: If a script cannot be read or parsed.
+        """
         with TemporaryDirectory() as directory:
             root = Path(directory)
             scripts = root / "scripts"
@@ -29,10 +41,32 @@ class DependencyChecksTest(unittest.TestCase):
                 return case.run()
 
     def test_standard_and_local_imports(self) -> None:
+        """Allow standard modules and a helper beside the script.
+
+        Args:
+            None.
+
+        Returns:
+            Nothing.
+
+        Raises:
+            AssertionError: If the checker flags a standard or local import.
+        """
         result = self.check_skill("import json, helper; from pathlib import Path", "")
         self.assertTrue(result.wasSuccessful(), result.errors + result.failures)
 
     def test_documented_external_import(self) -> None:
+        """Recognize an external package imported through a submodule.
+
+        Args:
+            None.
+
+        Returns:
+            Nothing.
+
+        Raises:
+            AssertionError: If the documented package triggers a failure.
+        """
         result = self.check_skill(
             "from jsonschema.validators import Draft202012Validator as Validator",
             "Use `jsonschema` to validate rules against their schema. Exit 6 if missing.",
@@ -40,6 +74,17 @@ class DependencyChecksTest(unittest.TestCase):
         self.assertTrue(result.wasSuccessful(), result.errors + result.failures)
 
     def test_undeclared_import_in_mixed_list(self) -> None:
+        """Check every name in a mixed import against whole package names.
+
+        Args:
+            None.
+
+        Returns:
+            Nothing.
+
+        Raises:
+            AssertionError: If the checker misses or misidentifies the package.
+        """
         result = self.check_skill("import os, example_pkg as pkg", "example_pkg_extra")
         self.assertFalse(result.errors)
         self.assertEqual(len(result.failures), 1)

@@ -90,7 +90,9 @@ Never assign `None`.
 
 #### 2.1.1 Docstring contents
 
-Every function and method has an IDE-ready docstring: a summary line, then Args, Returns, and Raises.
+Every Python function and method in `scripts/`, `generated/`, and `tests/` has an IDE-ready docstring. This includes test cases, fixtures, and helpers.
+
+Start with a summary line. Follow it with `Args:`, `Returns:`, and `Raises:` in that order, each on its own line with content below it. If the caller supplies no arguments, say so under `Args:` (for example, `None.` or `No arguments.`). This includes methods with only `self` or `cls`.
 
 #### 2.1.2 Private methods
 

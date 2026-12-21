@@ -1,4 +1,4 @@
-"""Check every script in scripts/ and generated/ against rules/rules.md and the SKILL.md architecture.
+"""Check scripts and generated code against the rules, including docstrings in tests.
 
 Run from the skill folder with: .venv/bin/python -m unittest
 """
@@ -46,11 +46,20 @@ class ScriptReader:
 
         Args:
             root: The skill folder, which holds scripts/ and generated/.
+
+        Returns:
+            Nothing.
+
+        Raises:
+            Nothing.
         """
         self._root = root
 
-    def read_all(self) -> tuple[ScriptRecord, ...]:
-        """Return a record for every .py file in scripts/ and generated/.
+    def read_all(self, folders: tuple[str, ...] = SCRIPT_FOLDERS) -> tuple[ScriptRecord, ...]:
+        """Return a record for every Python file under the selected folders.
+
+        Args:
+            folders: Skill subdirectories to inspect, normally scripts/ and generated/.
 
         Returns:
             One ScriptRecord per script, sorted by path.
@@ -61,7 +70,7 @@ class ScriptReader:
         """
         paths = sorted(
             path
-            for folder in SCRIPT_FOLDERS
+            for folder in folders
             for path in (self._root / folder).rglob("*.py")
         )
         return tuple(self._read(path) for path in paths)
@@ -89,7 +98,18 @@ class ScriptReader:
 
 
 def external_imports(tree: ast.Module, folder: Path) -> list[str]:
-    """Return distinct external import roots without importing the scripts."""
+    """Find external import roots without loading the script.
+
+    Args:
+        tree: The parsed Python module.
+        folder: The script directory to check for local modules.
+
+    Returns:
+        Sorted, distinct package names that need documentation.
+
+    Raises:
+        OSError: If a local module path cannot be inspected.
+    """
     roots = set()
     for node in ast.walk(tree):
         if isinstance(node, ast.Import):
@@ -110,6 +130,12 @@ class ScriptRulesTest(unittest.TestCase):
     def setUpClass(cls) -> None:
         """Read every script once for all the tests.
 
+        Args:
+            None.
+
+        Returns:
+            Nothing.
+
         Raises:
             ScriptReadError: If a script cannot be read or parsed.
         """
@@ -120,6 +146,16 @@ class ScriptRulesTest(unittest.TestCase):
 
         Review the reason for reuse and missing-package exit status in SKILL.md
         manually. The specification does not prescribe a disclosure format.
+
+        Args:
+            None.
+
+        Returns:
+            Nothing.
+
+        Raises:
+            AssertionError: If SKILL.md omits an external package.
+            OSError: If SKILL.md cannot be read.
         """
         skill = (SKILL_ROOT / "SKILL.md").read_text(encoding="utf-8")
         for script in self.scripts:
@@ -134,7 +170,17 @@ class ScriptRulesTest(unittest.TestCase):
                     )
 
     def test_never_assigns_none(self) -> None:
-        """rules.md 1.7.1: Never assign `None`. Default arguments count as assignments."""
+        """rules.md 1.7.1: Never assign `None`. Default arguments count as assignments.
+
+        Args:
+            None.
+
+        Returns:
+            Nothing.
+
+        Raises:
+            AssertionError: If a variable or parameter defaults to None.
+        """
         for script in self.scripts:
             for node in ast.walk(script.tree):
                 if isinstance(node, (ast.Assign, ast.AnnAssign, ast.AugAssign, ast.NamedExpr)):
@@ -150,7 +196,17 @@ class ScriptRulesTest(unittest.TestCase):
                         )
 
     def test_role_cohesion(self) -> None:
-        """rules.md 1.6.2: each role forms one group, in any order."""
+        """rules.md 1.6.2: each role forms one group, in any order.
+
+        Args:
+            None.
+
+        Returns:
+            Nothing.
+
+        Raises:
+            AssertionError: If a role appears in separate groups.
+        """
         for script in self.scripts:
             roles = (self._role(node) for node in script.tree.body)
             groups = [role for role, _ in groupby(r for r in roles if r != "other")]
@@ -158,7 +214,17 @@ class ScriptRulesTest(unittest.TestCase):
                 self.assertEqual(len(groups), len(set(groups)), f"Split role groups: {groups}")
 
     def test_cli_entry_point(self) -> None:
-        """rules.md 1.4.2: each CLI defines exactly one top-level main."""
+        """rules.md 1.4.2: each CLI defines exactly one top-level main.
+
+        Args:
+            None.
+
+        Returns:
+            Nothing.
+
+        Raises:
+            AssertionError: If a CLI has zero or multiple entry points.
+        """
         for script in self.scripts:
             if script.name.endswith("_cli.py"):
                 with self.subTest(script=script.name):
@@ -166,7 +232,17 @@ class ScriptRulesTest(unittest.TestCase):
                     self.assertEqual(mains, 1, "Expected exactly one top-level main()")
 
     def test_records_are_frozen(self) -> None:
-        """SKILL.md 3.1: a record is an immutable dataclass."""
+        """SKILL.md 3.1: a record is an immutable dataclass.
+
+        Args:
+            None.
+
+        Returns:
+            Nothing.
+
+        Raises:
+            AssertionError: If a record can be mutated.
+        """
         for script in self.scripts:
             for node in script.tree.body:
                 if not isinstance(node, ast.ClassDef):
@@ -177,7 +253,17 @@ class ScriptRulesTest(unittest.TestCase):
                             self.assertTrue(self._is_frozen(decorator))
 
     def test_print_only_in_main(self) -> None:
-        """rules.md 1.1.1: Do not use print statements outside the main method."""
+        """rules.md 1.1.1: Do not use print statements outside the main method.
+
+        Args:
+            None.
+
+        Returns:
+            Nothing.
+
+        Raises:
+            AssertionError: If a script calls print outside main.
+        """
         for script in self.scripts:
             for node in script.tree.body:
                 if isinstance(node, ast.FunctionDef) and node.name == "main":
@@ -192,25 +278,47 @@ class ScriptRulesTest(unittest.TestCase):
                             self.fail("print is called outside main")
 
     def test_docstring_sections(self) -> None:
-        """rules.md 2.1.1 and 2.1.2: a summary line, then Args, Returns, and Raises, private methods included.
+        """Check rules 2.1.1 and 2.1.2 on scripts, tests and their helpers.
 
-        Args is required when the function takes an argument other than self or cls.
+        Args:
+            None.
+
+        Returns:
+            Nothing.
+
+        Raises:
+            AssertionError: If a summary or section is missing, empty or misplaced.
+            ScriptReadError: If a test file cannot be read or parsed.
         """
-        for script in self.scripts:
+        tests = ScriptReader(SKILL_ROOT).read_all(("tests",))
+        sections = ["Args:", "Returns:", "Raises:"]
+        for script in (*self.scripts, *tests):
             for node in ast.walk(script.tree):
                 if not isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef)):
                     continue
                 docstring = ast.get_docstring(node) or ""
-                sections = ["Returns:", "Raises:"]
-                if self._takes_arguments(node):
-                    sections.insert(0, "Args:")
-                with self.subTest(script=script.name, function=node.name):
-                    self.assertTrue(docstring.strip(), "no docstring")
+                lines = [line.rstrip() for line in docstring.splitlines() if line.strip()]
+                with self.subTest(script=script.name, function=node.name, line=node.lineno):
+                    self.assertTrue(lines, "Missing docstring")
+                    self.assertNotIn(lines[0], sections, "Missing summary")
+                    self.assertEqual([line for line in lines if line in sections], sections)
                     for section in sections:
-                        self.assertIn(section, docstring)
+                        start = lines.index(section) + 1
+                        self.assertLess(start, len(lines), f"Empty {section}")
+                        self.assertNotIn(lines[start], sections, f"Empty {section}")
 
     def test_private_methods_commented(self) -> None:
-        """rules.md 1.3.1: Add a comment above each private method stating why it is private."""
+        """rules.md 1.3.1: Add a comment above each private method stating why it is private.
+
+        Args:
+            None.
+
+        Returns:
+            Nothing.
+
+        Raises:
+            AssertionError: If a private method lacks a preceding comment.
+        """
         for script in self.scripts:
             for node in ast.walk(script.tree):
                 if not isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef)):
@@ -225,13 +333,33 @@ class ScriptRulesTest(unittest.TestCase):
                     self.assertTrue(above.startswith("#"))
 
     def test_line_limit(self) -> None:
-        """rules.md 1.6.1: Keep every file at 1,000 lines or fewer."""
+        """rules.md 1.6.1: Keep every file at 1,000 lines or fewer.
+
+        Args:
+            None.
+
+        Returns:
+            Nothing.
+
+        Raises:
+            AssertionError: If a script exceeds the line limit.
+        """
         for script in self.scripts:
             with self.subTest(script=script.name):
                 self.assertLessEqual(len(script.lines), LINE_LIMIT)
 
     def test_no_text_pipeline(self) -> None:
-        """rules.md 1.1.3: Do not build a unix text processing pipeline. No script runs subprocesses."""
+        """rules.md 1.1.3: Do not build a unix text processing pipeline. No script runs subprocesses.
+
+        Args:
+            None.
+
+        Returns:
+            Nothing.
+
+        Raises:
+            AssertionError: If a script imports subprocess.
+        """
         for script in self.scripts:
             for node in ast.walk(script.tree):
                 if isinstance(node, ast.Import):
@@ -307,24 +435,6 @@ class ScriptRulesTest(unittest.TestCase):
             and keyword.value.value is True
             for keyword in decorator.keywords
         )
-
-    # Private: it serves test_docstring_sections() alone.
-    @staticmethod
-    def _takes_arguments(node: ast.FunctionDef) -> bool:
-        """Return whether a function takes an argument other than self or cls.
-
-        Args:
-            node: The function definition.
-
-        Returns:
-            True when the function has an argument besides self or cls.
-
-        Raises:
-            Nothing.
-        """
-        arguments = node.args.posonlyargs + node.args.args + node.args.kwonlyargs
-        names = [argument.arg for argument in arguments if argument.arg not in ("self", "cls")]
-        return bool(names or node.args.vararg or node.args.kwarg)
 
 
 if __name__ == "__main__":

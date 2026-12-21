@@ -425,6 +425,9 @@ def main() -> int:
     prints one JSON report; show prints the document. A failure prints a JSON
     report and also writes its reason to standard error.
 
+    Args:
+        None.
+
     Returns:
         0 on success, 5 when the data or schema cannot be read, 6 when the
         validator is unavailable, and 7 when practice validation fails.
