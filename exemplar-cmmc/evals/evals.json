@@ -50,9 +50,11 @@
         "tests.test_scripts.ScriptRulesTest.test_private_methods_commented passes for generated/cmmc_cli.py",
         "tests.test_scripts.ScriptRulesTest.test_line_limit passes for generated/cmmc_cli.py",
         "tests.test_scripts.ScriptRulesTest.test_no_text_pipeline passes for generated/cmmc_cli.py",
-        "Showing practices reproduces data/practices.json byte for byte.",
-        "Searching for 3.1.1 returns only AC.L2-3.1.1.",
-        "Searching for multifactr returns IA.L2-3.5.3 followed by MA.L2-3.7.5."
+        "tests.generated_search.SubmissionTest.test_display reproduces data/practices.json byte for byte.",
+        "tests.generated_search.SubmissionTest.test_id returns only AC.L2-3.1.1.",
+        "tests.generated_search.SubmissionTest.test_typo returns IA.L2-3.5.3 followed by MA.L2-3.7.5.",
+        "tests.generated_search.SubmissionTest.test_boundary checks protect against the expected IDs, hit fields and complete goals.",
+        "tests.generated_search.SubmissionTest.test_ranking checks the two-term match first, then the tied matches in file order."
       ]
     }
   ]

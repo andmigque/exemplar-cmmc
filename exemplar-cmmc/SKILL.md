@@ -134,7 +134,7 @@ Run the scripts:
 
 Search matches any supplied term in the ID, short description, goal, domain code or domain name. Separate terms with spaces or commas. Quote a phrase to treat it as one term. Practices matching more terms appear first. Ties retain file order.
 
-Matching ignores case, normalizes punctuation and spacing, and uses whole words. Words of five or more characters permit close spellings. For example, `3.1.1` matches `AC.L2-3.1.1` and excludes `AC.L2-3.1.10`. The query `multifactr` also matches “multifactor”.
+Follow the [matching rules](rules/search.md#14-matching-terms) for word boundaries and spelling tolerance. For example, `3.1.1` matches `AC.L2-3.1.1` and excludes `AC.L2-3.1.10`. The query `multifactr` also matches “multifactor”.
 
 A successful search returns one JSON report. A successful display returns the validated data file byte for byte.
 
@@ -289,10 +289,11 @@ Do the following in the order presented, checking them off as a task list as you
 * [ ] Give the developer the files listed in the case's `files`
 * [ ] Save the developer's script in `generated/`, under the name given in the case's `expected_output`
 * [ ] Run the tests with [2.1 Linux](#21-linux) or [2.2 Windows](#22-windows)
+* [ ] With the same environment active, run `python -m unittest -v tests.generated_search` from the skill folder to check the submission.
 * [ ] Read PASS or FAIL for each test listed in the case's `assertions`
 * [ ] Delete `generated/` before the next case
 
-For the three case 3 output assertions, the evaluator runs the submitted script in `generated/` with the arguments listed in each assertion and checks its output before cleanup.
+The [case 3 checks](tests/generated_search.py) run only when requested. They require `generated/cmmc_cli.py` and fail if it is missing. The regular suite checks the reference CLI and checks the structure of any generated script. Record the two results separately.
 
 ### 7.1 CMMC lookup evaluation
 
