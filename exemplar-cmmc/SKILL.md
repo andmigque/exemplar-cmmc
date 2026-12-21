@@ -226,7 +226,7 @@ One null can’t express two levels of absence, such as “never looked up” an
 
 ### 4.2 Bundled data
 
-The [practice file](data/practices.json) holds 14 domains and 110 practices. Searches use only this local file. Use [the data guide](data/data.md) to interpret its fields.
+The [practice file](data/practices.json) holds 14 domains and 110 practices. Searches use only this local file. The [data guide](data/data.md) describes the fields and [maps each goal to its printed page](data/data.md#5-practice-sources) in the September 2024 Level 2 assessment guide, version 2.13.
 
 ### 4.3 Validation
 

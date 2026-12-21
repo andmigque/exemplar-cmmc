@@ -67,14 +67,14 @@
       "domain": "AC",
       "domain_name": "Access Control",
       "short_description": "Authorized Access Control",
-      "goal": "Limit information system access to authorized users, processes acting on behalf of authorized users, or devices (including other information systems)."
+      "goal": "Limit system access to authorized users, processes acting on behalf of authorized users, and devices (including other systems)."
     },
     {
       "id": "AC.L2-3.1.2",
       "domain": "AC",
       "domain_name": "Access Control",
       "short_description": "Transaction & Function Control",
-      "goal": "Limit information system access to the types of transactions and functions that authorized users are permitted to execute."
+      "goal": "Limit system access to the types of transactions and functions that authorized users are permitted to execute."
     },
     {
       "id": "AC.L2-3.1.3",
@@ -200,7 +200,7 @@
       "domain": "AC",
       "domain_name": "Access Control",
       "short_description": "External Connections",
-      "goal": "Verify and control/limit connections to and use of external information systems."
+      "goal": "Verify and control/limit connections to and use of external systems."
     },
     {
       "id": "AC.L2-3.1.21",
@@ -214,7 +214,7 @@
       "domain": "AC",
       "domain_name": "Access Control",
       "short_description": "Control Public Information",
-      "goal": "Control information posted or processed on publicly accessible information systems."
+      "goal": "Control CUI posted or processed on publicly accessible systems."
     },
     {
       "id": "AT.L2-3.2.1",
@@ -249,7 +249,7 @@
       "domain": "AU",
       "domain_name": "Audit and Accountability",
       "short_description": "User Accountability",
-      "goal": "Ensure that the actions of individual system users, can be uniquely traced to those users so they can be held accountable for their actions."
+      "goal": "Ensure that the actions of individual system users can be uniquely traced to those users so they can be held accountable for their actions."
     },
     {
       "id": "AU.L2-3.3.3",
@@ -311,7 +311,7 @@
       "id": "CA.L2-3.12.2",
       "domain": "CA",
       "domain_name": "Security Assessment",
-      "short_description": "Plan of Action",
+      "short_description": "Operational Plan of Action",
       "goal": "Develop and implement plans of action designed to correct deficiencies and reduce or eliminate vulnerabilities in organizational systems."
     },
     {
@@ -396,14 +396,14 @@
       "domain": "IA",
       "domain_name": "Identification and Authentication",
       "short_description": "Identification",
-      "goal": "Identify information system users, processes acting on behalf of users, or devices."
+      "goal": "Identify system users, processes acting on behalf of users, and devices."
     },
     {
       "id": "IA.L2-3.5.2",
       "domain": "IA",
       "domain_name": "Identification and Authentication",
       "short_description": "Authentication",
-      "goal": "Authenticate (or verify) the identities of those users, processes, or devices, as a prerequisite to allowing access to organizational information systems."
+      "goal": "Authenticate (or verify) the identities of users, processes, or devices, as a prerequisite to allowing access to organizational systems."
     },
     {
       "id": "IA.L2-3.5.3",
@@ -459,7 +459,7 @@
       "domain": "IA",
       "domain_name": "Identification and Authentication",
       "short_description": "Cryptographically-Protected Passwords",
-      "goal": "Store and transmit only cryptographically protected passwords."
+      "goal": "Store and transmit only cryptographically-protected passwords."
     },
     {
       "id": "IA.L2-3.5.11",
@@ -550,7 +550,7 @@
       "domain": "MP",
       "domain_name": "Media Protection",
       "short_description": "Media Disposal",
-      "goal": "Sanitize or destroy information system media containing Federal Contract Information before disposal or release for reuse."
+      "goal": "Sanitize or destroy system media containing CUI before disposal or release for reuse."
     },
     {
       "id": "MP.L2-3.8.4",
@@ -599,7 +599,7 @@
       "domain": "PE",
       "domain_name": "Physical Protection",
       "short_description": "Limit Physical Access",
-      "goal": "Limit physical access to organizational information systems, equipment, and the respective operating environments to authorized individuals."
+      "goal": "Limit physical access to organizational systems, equipment, and the respective operating environments to authorized individuals."
     },
     {
       "id": "PE.L2-3.10.2",
@@ -676,7 +676,7 @@
       "domain": "SC",
       "domain_name": "System and Communications Protection",
       "short_description": "Boundary Protection",
-      "goal": "Monitor, control, and protect organizational communications (i.e., information transmitted or received by organizational information systems) at the external boundaries and key internal boundaries of the information systems."
+      "goal": "Monitor, control, and protect communications (i.e., information transmitted or received by organizational systems) at the external boundaries and key internal boundaries of organizational systems."
     },
     {
       "id": "SC.L2-3.13.2",
@@ -788,14 +788,14 @@
       "domain": "SI",
       "domain_name": "System and Information Integrity",
       "short_description": "Flaw Remediation",
-      "goal": "Identify, report, and correct information and information system flaws in a timely manner."
+      "goal": "Identify, report, and correct system flaws in a timely manner."
     },
     {
       "id": "SI.L2-3.14.2",
       "domain": "SI",
       "domain_name": "System and Information Integrity",
       "short_description": "Malicious Code Protection",
-      "goal": "Provide protection from malicious code at appropriate locations within organizational information systems."
+      "goal": "Provide protection from malicious code at designated locations within organizational systems."
     },
     {
       "id": "SI.L2-3.14.3",
@@ -816,7 +816,7 @@
       "domain": "SI",
       "domain_name": "System and Information Integrity",
       "short_description": "System & File Scanning",
-      "goal": "Perform periodic scans of the information system and real-time scans of files from external sources as files are downloaded, opened, or executed."
+      "goal": "Perform periodic scans of organizational systems and real-time scans of files from external sources as files are downloaded, opened, or executed."
     },
     {
       "id": "SI.L2-3.14.6",
