@@ -19,6 +19,19 @@ class PracticesTest(unittest.TestCase):
 
     @classmethod
     def setUpClass(cls):
+        """Load and validate the practice fixture once for the search tests.
+
+        Args:
+            None.
+
+        Returns:
+            Nothing.
+
+        Raises:
+            cli.DataError: If either file is unreadable.
+            ImportError: If the JSON Schema validator is unavailable.
+            cli.SchemaError: If the bundled data fails validation.
+        """
         cls.data = cli.PracticeData.read_json(cli.PRACTICES_FILE)
         cls.schema = cli.PracticeData.read_json(cli.SCHEMA_FILE)
         cli.SchemaValidator.validate(cls.data, cls.schema)
