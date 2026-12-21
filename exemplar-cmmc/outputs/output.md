@@ -20,7 +20,9 @@ Failures with exit codes 5, 6 and 7 include an `error` field and write the messa
 
 ### 2.2 Practices
 
-`terms` lists the search terms as given, commas removed. `practices.count` is the number of matching practices. Each match in `practices.matches` holds:
+`terms` lists each distinct search term in input order. Search ignores terms with no words and keeps the first spelling when case, punctuation or spacing differs. For example, `search "AC.L2-3.1.1" "ac l2 3 1 1" "..."` scores and reports only `AC.L2-3.1.1`. If no term contains a letter or number, the command exits 2 and writes usage to standard error only. JSON escapes preserve Unicode text on consoles with limited character sets.
+
+`practices.count` is the number of matching practices. Each match in `practices.matches` holds:
 
 - `id`: the practice ID, such as `AC.L2-3.1.1`.
 - `domain`, `domain_name`: the domain code and name, such as `AC` and `Access Control`.
