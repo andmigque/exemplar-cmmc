@@ -4,7 +4,7 @@
 
 | Exit | `status` | Meaning |
 |------|----------|---------|
-| 0 | `ok` | Searched or shown |
+| 0 | `ok` for search only | Search returned a report or show returned the original document |
 | 2 | — | Invalid arguments, or no search term; usage on standard error, no JSON |
 | 5 | `failed` | The practice data or schema is missing or unreadable |
 | 6 | `failed` | jsonschema is not installed; run SKILL.md section 1.5 |
@@ -25,7 +25,7 @@ Failures with exit codes 5, 6 and 7 include an `error` field and write the messa
 - `id`: the practice ID, such as `AC.L2-3.1.1`.
 - `domain`, `domain_name`: the domain code and name, such as `AC` and `Access Control`.
 - `short_description`: the practice title.
-- `goal`: the practice requirement, word for word.
+- `goal`: the text copied verbatim from the [bundled practice file](../data/practices.json). Follow the [citation guidance](../SKILL.md#44-citation-and-scope).
 - `terms`: the terms found in the practice.
 - `fields`: the searched fields the terms hit, in the order `id`, `short_description`, `goal`, `domain`, `domain_name`.
 
