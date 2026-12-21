@@ -235,7 +235,7 @@ Both commands validate the data against the [schema](schema/practices.schema.jso
 
 ### 4.4 Citation and scope
 
-Attribute quotations to the bundled data. Its original source edition is unknown, and [some goals differ from the Level 2 guide](https://github.com/andmigque/exemplar-cmmc/issues/4). Verify the wording against the [applicable publication](#84-practice-reference) before attributing a quotation to it.
+Attribute quotations to the bundled data. The original source edition is unknown. Check the [data guide](data/data.md) for the revision in use. The [review of the original bundle](https://github.com/andmigque/exemplar-cmmc/issues/4) found differences in wording and punctuation. Verify the wording against the [applicable publication](#84-practice-reference) before attributing a quotation to it.
 
 Keep the goal wording intact. The match count describes the returned practices. It says nothing about whether an organization satisfies them. For zero matches, report the search terms and the count.
 

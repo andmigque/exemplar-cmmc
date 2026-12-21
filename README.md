@@ -8,7 +8,7 @@
 Search **110 Level 2 practices** across [14 domains](exemplar-cmmc/data/data.md#3-counts) of the Cybersecurity Maturity Model Certification (CMMC) program. Use the [agent skill](exemplar-cmmc/SKILL.md) or the Python CLI to look up an ID, title, domain or phrase. After setup, both work offline.
 
 > [!IMPORTANT]
-> Cite the [bundled data](exemplar-cmmc/data/practices.json) when quoting a goal. Its original edition is unknown, and [some goals differ from the Level 2 assessment guide](https://github.com/andmigque/exemplar-cmmc/issues/4). Check the applicable publication before attributing wording to it. A search result cannot establish compliance.
+> Cite the [bundled data](exemplar-cmmc/data/practices.json) when quoting a goal. The original bundle had [14 differences from the September 2024 Level 2 guide](https://github.com/andmigque/exemplar-cmmc/issues/4). Check the [data guide](exemplar-cmmc/data/data.md) for the revision you have and verify the applicable publication before attributing wording to it. A search result cannot establish compliance.
 
 ## Run your first search
 
@@ -60,7 +60,7 @@ Search returns a practice if **any term** matches. Quote a phrase to keep its wo
 
 For example, `search AT` returns ten practices because the word “at” also appears in other domains. Run `python scripts/cmmc_cli.py search "Awareness and Training"` to find the three practices in that domain. Check each result’s `domain` for the code and `fields` to see where the term matched.
 
-Use each term once and include a letter or number in every term. [Repeating a term with different capitalization can change the order](https://github.com/andmigque/exemplar-cmmc/issues/13), and [punctuation alone can match all 110 practices](https://github.com/andmigque/exemplar-cmmc/issues/3).
+Use each term once and include a letter or number in every term. In versions before the [search correction](https://github.com/andmigque/exemplar-cmmc/pull/16), repeating a term with different capitalization could change the order and punctuation alone could match all 110 practices.
 
 ### Verify a citation
 
