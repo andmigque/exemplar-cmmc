@@ -18,6 +18,20 @@
 
 #### 1.3.1 `count` equals the number of matching practices, and every match is listed.
 
+### 1.4 Matching terms
+
+#### 1.4.1 Build the vocabulary
+
+Apply Python `str.casefold()` to each query term and each searchable field. Replace every run of punctuation, underscores or whitespace with one space. The vocabulary is the sorted set of resulting words across all IDs, short descriptions, goals, domain codes and domain names.
+
+#### 1.4.2 Match whole words
+
+Always accept the original normalized word. For a query word of at least five characters, also accept the words returned by `difflib.get_close_matches(word, vocabulary, n=10, cutoff=0.85)`. For example, `multifactr` matches “multifactor” and `protect` excludes “protection”. A phrase must match consecutive words in one field.
+
+#### 1.4.3 Rank the matches
+
+Count each matching term once per practice, even when it occurs in several fields. List matching terms in query order and fields in [report order](../outputs/output.md#22-practices). Rank by descending term count. Preserve practice file order within each tie.
+
 ## 2. Citation
 
 ### 2.1 Practices
