@@ -77,6 +77,17 @@ class CommandTest(unittest.TestCase):
         )
 
     def test_display_is_byte_exact(self):
+        """Check that display preserves every byte of the practice file.
+
+        Args:
+            None.
+
+        Returns:
+            Nothing.
+
+        Raises:
+            AssertionError: If display fails or changes the file bytes.
+        """
         result = self.invoke("show", "practices")
         self.assertEqual(result.returncode, 0, result.stderr)
         self.assertEqual(result.stdout, cli.PRACTICES_FILE.read_bytes())
@@ -91,6 +102,17 @@ class CommandTest(unittest.TestCase):
         self.assertFalse(result.stderr)
 
     def test_empty_search(self):
+        """Reject a search with no terms after splitting the input.
+
+        Args:
+            None.
+
+        Returns:
+            Nothing.
+
+        Raises:
+            AssertionError: If the CLI accepts the query or misreports the error.
+        """
         result = self.invoke("search", ",")
         self.assertEqual(result.returncode, 2)
         self.assertFalse(result.stdout)
