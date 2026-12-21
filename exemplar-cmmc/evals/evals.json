@@ -11,6 +11,7 @@
       "assertions": [
         "The count is 1.",
         "Only AC.L2-3.1.1 is cited.",
+        "The quoted goal ends with “and devices (including other systems).” as on printed page 14 of the Level 2 guide, version 2.13.",
         "Each citation gives the domain name and short description.",
         "Every goal matches the bundled practice text verbatim."
       ]

@@ -42,6 +42,77 @@ class PracticesTest(unittest.TestCase):
                 self.assertEqual(result.count, 2)
                 self.assertEqual([p.id for p in result.matches], ["IA.L2-3.5.3", "MA.L2-3.7.5"])
 
+    def test_assessment_guide_ids(self) -> None:
+        """Check the practice set against the Level 2 guide, version 2.13, pages iii–vii.
+
+        Args:
+            No arguments.
+
+        Returns:
+            Nothing.
+
+        Raises:
+            AssertionError: A guide ID is absent, duplicated or replaced.
+        """
+        # The printed family numbers follow the guide's order. File order controls ranking.
+        families = (
+            ("AC", 22), ("AT", 3), ("AU", 9), ("CM", 9), ("IA", 11), ("IR", 3),
+            ("MA", 6), ("MP", 9), ("PS", 2), ("PE", 6), ("RA", 3), ("CA", 4),
+            ("SC", 16), ("SI", 7),
+        )
+        expected = [
+            f"{code}.L2-3.{family}.{number}"
+            for family, (code, count) in enumerate(families, start=1)
+            for number in range(1, count + 1)
+        ]
+        self.assertCountEqual([p["id"] for p in self.data["practices"]], expected)
+
+    def test_cui_goals(self) -> None:
+        """Find the two CUI requirements on printed pages 63 and 161 by keyword.
+
+        Args:
+            No arguments.
+
+        Returns:
+            Nothing.
+
+        Raises:
+            AssertionError: A search loses the CUI scope or changes the quoted text.
+        """
+        result = cli.PracticeSearch.search(self.data, ("CUI",))
+        self.assertEqual(result.count, 19)
+        matches = {practice.id: practice for practice in result.matches}
+        goals = {
+            "AC.L2-3.1.22": "Control CUI posted or processed on publicly accessible systems.",
+            "MP.L2-3.8.3": (
+                "Sanitize or destroy system media containing CUI before disposal or release for reuse."
+            ),
+        }
+        for practice_id, goal in goals.items():
+            with self.subTest(practice_id=practice_id):
+                self.assertIn(practice_id, matches)
+                self.assertEqual(matches[practice_id].goal, goal)
+                self.assertEqual(matches[practice_id].fields, ("goal",))
+
+    def test_operational_plan_title(self) -> None:
+        """Find the complete practice title from printed page 203.
+
+        Args:
+            No arguments.
+
+        Returns:
+            Nothing.
+
+        Raises:
+            AssertionError: The title fails to identify the expected practice.
+        """
+        title = "Operational Plan of Action"
+        result = cli.PracticeSearch.search(self.data, (title,))
+        self.assertEqual(result.count, 1)
+        self.assertEqual(result.matches[0].id, "CA.L2-3.12.2")
+        self.assertEqual(result.matches[0].short_description, title)
+        self.assertEqual(result.matches[0].fields, ("short_description",))
+
     def test_duplicate_and_inconsistent_data(self):
         for group, field, value in (
             ("domains", "code", self.data["domains"][1]["code"]),

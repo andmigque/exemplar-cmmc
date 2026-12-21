@@ -67,7 +67,7 @@ Every value is from a real run; paths are shortened to the skill folder.
         "domain": "AC",
         "domain_name": "Access Control",
         "short_description": "Authorized Access Control",
-        "goal": "Limit information system access to authorized users, processes acting on behalf of authorized users, or devices (including other information systems).",
+        "goal": "Limit system access to authorized users, processes acting on behalf of authorized users, and devices (including other systems).",
         "terms": [
           "AC.L2-3.1.1"
         ],

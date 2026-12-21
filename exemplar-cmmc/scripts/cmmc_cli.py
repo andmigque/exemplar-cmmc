@@ -64,7 +64,9 @@ class PracticeMatchRecord:
     """One CMMC practice that holds at least one search term.
 
     >>> PracticeMatchRecord(id="AC.L2-3.1.1", domain="AC", domain_name="Access Control",
-    ...     short_description="Authorized Access Control", goal="Limit information system access.",
+    ...     short_description="Authorized Access Control",
+    ...     goal=("Limit system access to authorized users, processes acting on behalf of "
+    ...           "authorized users, and devices (including other systems)."),
     ...     terms=("AC.L2-3.1.1",), fields=("id",)).id
     'AC.L2-3.1.1'
     """
