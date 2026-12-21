@@ -31,7 +31,6 @@ EXIT_INVALID = 7
 SKILL_ROOT = Path(__file__).resolve().parent.parent
 PRACTICES_FILE = SKILL_ROOT / "data" / "practices.json"
 SCHEMA_FILE = SKILL_ROOT / "schema" / "practices.schema.json"
-DOCUMENTS = {"practices": PRACTICES_FILE}
 
 FUZZY_CUTOFF = 0.85
 FUZZY_MIN_LENGTH = 5
@@ -45,6 +44,14 @@ SEARCHED_FIELDS = {
     "domain": "domain",
     "domain_name": "domain_name",
 }
+
+
+@dataclass(frozen=True)
+class DocumentRecord:
+    """The original UTF-8 bytes and the JSON object parsed from those bytes."""
+
+    raw: bytes
+    data: dict
 
 
 @dataclass(frozen=True)
@@ -106,7 +113,7 @@ class CommandRecord:
 
 
 class DataError(Exception):
-    """Raised when the practice data or its schema is missing or unreadable."""
+    """Raised when a document cannot be read or the schema is unusable."""
 
 
 class SchemaError(Exception):
@@ -117,26 +124,27 @@ class PracticeData:
     """Read the CMMC practice data that ships with the skill."""
 
     @staticmethod
-    def read_json(path: Path) -> dict:
-        """Parse a JSON file that holds an object.
+    def read_json(path: Path) -> DocumentRecord:
+        """Read a JSON object and retain its original bytes for display.
 
         Args:
             path: The file to read.
 
         Returns:
-            The parsed object.
+            The source bytes and the parsed object.
 
         Raises:
             DataError: If the file is missing, unreadable, or not a JSON
                 object. The original error is chained as the cause.
         """
         try:
-            data = json.loads(path.read_text(encoding="utf-8"))
+            raw = path.read_bytes()
+            data = json.loads(raw.decode("utf-8"))
         except (OSError, UnicodeDecodeError, json.JSONDecodeError) as error:
             raise DataError(f"Cannot read {path}: {error}") from error
         if not isinstance(data, dict):
             raise DataError(f"{path} does not hold a JSON object")
-        return data
+        return DocumentRecord(raw=raw, data=data)
 
     @staticmethod
     def info(data: dict) -> InfoRecord:
@@ -171,9 +179,16 @@ class SchemaValidator:
 
         Raises:
             ImportError: If the JSON Schema validator is unavailable.
+            DataError: If the schema definition violates Draft 2020-12.
             SchemaError: If the data violates the schema or has inconsistent IDs or domains.
         """
         from jsonschema import Draft202012Validator
+        from jsonschema.exceptions import SchemaError as InvalidSchema
+
+        try:
+            Draft202012Validator.check_schema(schema)
+        except InvalidSchema as error:
+            raise DataError(f"{SCHEMA_FILE.name} is not a valid Draft 2020-12 schema") from error
 
         errors = sorted(
             Draft202012Validator(schema).iter_errors(data),
@@ -214,13 +229,15 @@ class SchemaValidator:
 
         Returns:
             jsonschema's message when it is MESSAGE_MAX_LENGTH characters or
-            fewer, else the failed keyword and its expected value.
+            fewer, else the failed keyword with a short explanation.
 
         Raises:
             Nothing.
         """
         if len(error.message) <= MESSAGE_MAX_LENGTH:
             return error.message
+        if error.validator == "enum":
+            return "value is outside the allowed set"
         return f"fails {error.validator} {error.validator_value!r}"
 
 
@@ -389,7 +406,7 @@ class CommandLine:
                 "exit codes:\n"
                 f"  {EXIT_OK}  ok\n"
                 f"  {EXIT_USAGE}  invalid arguments, or no search term\n"
-                f"  {EXIT_FAILED}  failed: the practice data or schema is missing or unreadable\n"
+                f"  {EXIT_FAILED}  failed: unreadable document or invalid schema definition\n"
                 f"  {EXIT_MISSING_DEPENDENCY}  jsonschema is not installed\n"
                 f"  {EXIT_INVALID}  invalid: the practice data fails validation\n"
                 "\nexamples:\n"
@@ -401,7 +418,7 @@ class CommandLine:
         search = actions.add_parser("search", help="search the practices")
         search.add_argument("terms", nargs="+", help="plain-text terms; any term may match")
         show = actions.add_parser("show", help="print the practice data as JSON")
-        show.add_argument("document", choices=sorted(DOCUMENTS))
+        show.add_argument("document", choices=("practices",))
         arguments = parser.parse_args(argv)
         terms = tuple(dict.fromkeys(
             part.strip()
@@ -425,8 +442,11 @@ def main() -> int:
     prints one JSON report; show prints the document. A failure prints a JSON
     report and also writes its reason to standard error.
 
+    Args:
+        None.
+
     Returns:
-        0 on success, 5 when the data or schema cannot be read, 6 when the
+        0 on success, 5 for unreadable files or an invalid schema, 6 when the
         validator is unavailable, and 7 when practice validation fails.
 
     Raises:
@@ -436,16 +456,16 @@ def main() -> int:
     report: dict = {"status": "ok", "command": command.action}
     exit_status = EXIT_OK
     try:
-        data = PracticeData.read_json(PRACTICES_FILE)
+        practices = PracticeData.read_json(PRACTICES_FILE)
         schema = PracticeData.read_json(SCHEMA_FILE)
-        SchemaValidator.validate(data, schema)
-        report.update(info=asdict(PracticeData.info(data)))
+        SchemaValidator.validate(practices.data, schema.data)
         if command.action == "show":
             # Preserve the original encoding and line endings on every platform.
-            sys.stdout.buffer.write(DOCUMENTS[command.document].read_bytes())
+            sys.stdout.buffer.write(practices.raw)
             return EXIT_OK
+        report.update(info=asdict(PracticeData.info(practices.data)))
         report.update(terms=list(command.terms))
-        report.update(practices=asdict(PracticeSearch.search(data, command.terms)))
+        report.update(practices=asdict(PracticeSearch.search(practices.data, command.terms)))
     except ImportError as error:
         report.update(
             status="failed",

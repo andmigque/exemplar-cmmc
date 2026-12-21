@@ -6,7 +6,7 @@ import sys
 import unittest
 from contextlib import redirect_stderr, redirect_stdout
 from copy import deepcopy
-from io import StringIO
+from io import BytesIO, StringIO, TextIOWrapper
 from pathlib import Path
 from tempfile import TemporaryDirectory
 from unittest.mock import patch
@@ -18,9 +18,21 @@ class PracticesTest(unittest.TestCase):
     """Exercise the data checks and the search examples."""
 
     @classmethod
-    def setUpClass(cls):
-        cls.data = cli.PracticeData.read_json(cli.PRACTICES_FILE)
-        cls.schema = cli.PracticeData.read_json(cli.SCHEMA_FILE)
+    def setUpClass(cls) -> None:
+        """Load and validate the practice fixture once for the search tests.
+
+        Args:
+            None.
+
+        Returns:
+            Nothing.
+
+        Raises:
+            cli.DataError: If the files or schema are unusable.
+            cli.SchemaError: If the bundled data fails validation.
+        """
+        cls.data = cli.PracticeData.read_json(cli.PRACTICES_FILE).data
+        cls.schema = cli.PracticeData.read_json(cli.SCHEMA_FILE).data
         cli.SchemaValidator.validate(cls.data, cls.schema)
 
     def test_every_id_and_numeric_suffix(self):
@@ -108,3 +120,140 @@ class CommandTest(unittest.TestCase):
                     self.assertEqual(report["status"], status)
                     self.assertEqual(report["error"], err.getvalue().strip())
                     self.assertNotIn("practices", report)
+
+
+class DocumentTest(unittest.TestCase):
+    """Check both CLI actions against disposable documents."""
+
+    def test_display_reads_and_validates_one_snapshot(self) -> None:
+        """Display exactly the validated bytes, including CRLF and trailing whitespace.
+
+        Args:
+            None.
+
+        Returns:
+            Nothing.
+
+        Raises:
+            AssertionError: If the CLI reads twice or changes the document.
+        """
+        raw = cli.PRACTICES_FILE.read_bytes().replace(b"\r\n", b"\n").replace(b"\n", b"\r\n") + b"  "
+        with TemporaryDirectory() as folder:
+            path = Path(folder) / "practices.json"
+            path.write_bytes(raw)
+            output = BytesIO()
+            with (
+                patch.object(cli, "PRACTICES_FILE", path),
+                patch.object(Path, "open", autospec=True, side_effect=Path.open) as opened,
+                patch.object(sys, "argv", ["cmmc_cli.py", "show", "practices"]),
+                TextIOWrapper(output, encoding="utf-8", write_through=True) as out,
+                redirect_stdout(out),
+                redirect_stderr(StringIO()) as err,
+            ):
+                self.assertEqual(cli.main(), 0, err.getvalue())
+                self.assertEqual(output.getvalue(), raw)
+                self.assertEqual([call.args[0] for call in opened.call_args_list].count(path), 1)
+                self.assertFalse(err.getvalue())
+
+    def test_unreadable_practices(self) -> None:
+        """Stop both commands before exposing information from an unreadable file.
+
+        Args:
+            None.
+
+        Returns:
+            Nothing.
+
+        Raises:
+            AssertionError: If a failure includes practice data.
+        """
+        with patch.object(Path, "read_bytes", side_effect=OSError("test read error")):
+            self.assert_rejected(5, "failed")
+
+    def test_unusable_schema(self) -> None:
+        """Handle malformed JSON and an invalid Draft 2020-12 definition alike.
+
+        Args:
+            None.
+
+        Returns:
+            Nothing.
+
+        Raises:
+            AssertionError: If the schema error escapes the CLI contract.
+        """
+        with TemporaryDirectory() as folder:
+            path = Path(folder) / "practices.schema.json"
+            for definition in ("{", '{"type":"not_a_type"}'):
+                with self.subTest(definition=definition), patch.object(cli, "SCHEMA_FILE", path):
+                    path.write_text(definition, encoding="utf-8")
+                    self.assert_rejected(5, "failed")
+
+    def test_schema_error_keeps_the_original_cause(self) -> None:
+        """Translate schema definition errors while preserving diagnostics for debugging.
+
+        Args:
+            None.
+
+        Returns:
+            Nothing.
+
+        Raises:
+            AssertionError: If the validator loses the original exception.
+        """
+        from jsonschema.exceptions import SchemaError as InvalidSchema
+
+        with self.assertRaises(cli.DataError) as raised:
+            cli.SchemaValidator.validate({}, {"type": "not_a_type"})
+        self.assertIsInstance(raised.exception.__cause__, InvalidSchema)
+
+    def test_invalid_practice_ids(self) -> None:
+        """Reject impossible practice numbers and family assignments in a full bundle.
+
+        Args:
+            None.
+
+        Returns:
+            Nothing.
+
+        Raises:
+            AssertionError: If an invalid ID is accepted or quoted.
+        """
+        data = json.loads(cli.PRACTICES_FILE.read_bytes())
+        with TemporaryDirectory() as folder:
+            path = Path(folder) / "practices.json"
+            for practice_id in ("AC.L2-3.99.99", "AC.L2-3.1.23", "AC.L2-3.2.1"):
+                with self.subTest(practice_id=practice_id), patch.object(cli, "PRACTICES_FILE", path):
+                    data["practices"][0]["id"] = practice_id
+                    path.write_text(json.dumps(data), encoding="utf-8")
+                    self.assert_rejected(7, "invalid")
+
+    def assert_rejected(self, exit_code: int, status: str) -> None:
+        """Check that both actions return only a short, structured diagnostic.
+
+        Args:
+            exit_code: Expected process exit status.
+            status: Expected JSON status.
+
+        Returns:
+            Nothing.
+
+        Raises:
+            AssertionError: If either action leaks data or reports a different error.
+        """
+        for action, value in (("search", "3.1.1"), ("show", "practices")):
+            output = BytesIO()
+            with (
+                self.subTest(action=action),
+                patch.object(sys, "argv", ["cmmc_cli.py", action, value]),
+                TextIOWrapper(output, encoding="utf-8", write_through=True) as out,
+                redirect_stdout(out),
+                redirect_stderr(StringIO()) as err,
+            ):
+                self.assertEqual(cli.main(), exit_code)
+                report = json.loads(output.getvalue())
+                self.assertEqual(report, {"command": action, "status": status, "error": report["error"]})
+                self.assertTrue(report["error"])
+                self.assertLessEqual(len(report["error"]), cli.MESSAGE_MAX_LENGTH)
+                self.assertEqual(err.getvalue(), report["error"] + "\n")
+                self.assertNotIn("Authorized Access Control", report["error"])

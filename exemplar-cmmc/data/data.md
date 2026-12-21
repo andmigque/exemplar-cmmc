@@ -55,6 +55,12 @@ Both ship with the skill. Nothing is downloaded.
 | SI System and Information Integrity | 7 |
 | Total | 110 |
 
+### 3.1 Practice IDs
+
+The schema lists the 110 IDs in the order printed on pages iii–vii of the U.S. Department of Defense [CMMC Assessment Guide Level 2, version 2.13, September 2024](https://dodcio.defense.gov/Portals/0/Documents/CMMC/AssessmentGuideL2v2.pdf). Each ID was checked against the heading on its listed page in this [archived copy](https://github.com/gamestuf/cairn-corpus/blob/90f6c823ad78589993398ac2053ac3cae324ed91/raw/public/dod-cio/cmmc-assessment-guide-l2/2.13/cmmc-guide/AssessmentGuideL2v2.pdf).
+
+The schema checks each complete ID, including its domain and requirement number. The CLI also checks uniqueness and agreement with the domain fields. Together with the required count, these checks ensure that every listed ID appears once. This verification covers IDs only. See [the source note](../SKILL.md#84-practice-reference) before attributing titles or goals.
+
 ## 4. Searched fields
 
 `id`, `short_description`, `goal`, `domain`, and `domain_name`. `fields` in each match names the ones a term hit.

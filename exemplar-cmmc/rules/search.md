@@ -42,6 +42,6 @@
 
 #### 3.2.1 On exit 2, correct the command: give at least one term, or `show practices`.
 
-#### 3.2.2 On exit 5, give the user the error; the practice data or schema is missing or unreadable.
+#### 3.2.2 On exit 5, report the error. A file is missing or unreadable, or the schema definition is invalid.
 
 #### 3.2.3 On exit 6, run SKILL.md section 1.5, rerun the tests and retry after they pass.
