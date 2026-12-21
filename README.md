@@ -54,7 +54,17 @@ Expect one match, `AC.L2-3.1.1` (Authorized Access Control). The JSON report giv
 | `python scripts/cmmc_cli.py search multifactor maintenance` | Seven matches, with `MA.L2-3.7.5` first |
 | `python scripts/cmmc_cli.py show practices` | The original JSON document |
 
-Search returns a practice if **any term** matches. Quote a phrase to keep its words together. Practices matching more terms come first. Ties keep the order of the data file. For a domain such as `AT`, search for `"Awareness and Training"` to avoid matching the word “at” in other goals.
+### Check why a practice matched
+
+Search returns a practice if **any term** matches. Quote a phrase to keep its words together. Practices matching more terms come first. Ties keep the order of the data file.
+
+For example, `search AT` returns ten practices because the word “at” also appears in other domains. Run `python scripts/cmmc_cli.py search "Awareness and Training"` to find the three practices in that domain. Check each result’s `domain` for the code and `fields` to see where the term matched.
+
+Use each term once and include a letter or number in every term. [Repeating a term with different capitalization can change the order](https://github.com/andmigque/exemplar-cmmc/issues/13), and [punctuation alone can match all 110 practices](https://github.com/andmigque/exemplar-cmmc/issues/3).
+
+### Verify a citation
+
+For the `3.1.1` search, cite **AC.L2-3.1.1 — Access Control — Authorized Access Control**. Copy the full `goal` from the matching entry when quoting the bundle. Check the ID and wording against the applicable publication before using them in an assessment.
 
 Both commands validate the bundle against its [schema](exemplar-cmmc/schema/practices.schema.json) and check domain consistency. A search with zero matches succeeds. If validation fails, stop before quoting a practice. See the [output guide](exemplar-cmmc/outputs/output.md#1-exit-codes) for exit codes and examples.
 
