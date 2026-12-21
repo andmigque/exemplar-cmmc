@@ -33,7 +33,7 @@ Both ship with the skill. Nothing is downloaded.
 | `domain` | The domain code the ID starts with |
 | `domain_name` | That domain's name |
 | `short_description` | The practice's short name |
-| `goal` | The practice requirement, word for word |
+| `goal` | The wording stored in this bundle. See [citation and scope](../SKILL.md#44-citation-and-scope) before quoting it. |
 
 ## 3. Counts
 

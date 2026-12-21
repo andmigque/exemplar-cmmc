@@ -1,7 +1,6 @@
 ---
 name: exemplar-cmmc
 description: Search, quote and cite the bundled CMMC Level 2 practices by ID, domain, short description or wording. Use this skill for individual lookups and full practice listings.
-compatibility: Requires Python 3.12 or 3.13 and jsonschema. Runs locally on Linux or Windows with the bundled data.
 ---
 
 # Exemplar CMMC Skill
@@ -17,6 +16,8 @@ You do this by splitting your primary runnable file into records, classes, excep
 Architecture describes what the system must do. Rules describe the constraints placed on the system. Implementation describes how the system realizes the what within the constraints placed upon it.
 
 ## 1. Prerequisites
+
+Use Python 3.12 or 3.13 on Linux or Windows. Install [jsonschema](#15-python-dependency) in the virtual environment. After setup, lookups use only the bundled files.
 
 Run the lines for your platform once, from the skill folder.
 
@@ -64,7 +65,7 @@ py -3.13 -m venv .venv
 
 Complete this step after creating `.venv` and before running the tests.
 
-The CLI requires `jsonschema`. Python’s standard library parses JSON but lacks a JSON Schema Draft 2020-12 validator. Under [SPEC 3.4.1](../SPEC.md#34-development), reuse this implementation to validate the bundled practice data. A missing validator produces exit 6.
+The CLI requires `jsonschema`. Python’s standard library parses JSON but lacks a JSON Schema Draft 2020-12 validator. Under [SPEC 3.4.1](https://github.com/andmigque/exemplar-cmmc/blob/main/SPEC.md#34-development), reuse this implementation to validate the bundled practice data. A missing validator produces exit 6.
 
 Linux
 
@@ -234,6 +235,8 @@ Both commands validate the data against the [schema](schema/practices.schema.jso
 
 ### 4.4 Citation and scope
 
+Attribute quotations to the bundled data. The original source edition is unknown. Check the [data guide](data/data.md) for the revision in use. The [review of the original bundle](https://github.com/andmigque/exemplar-cmmc/issues/4) found differences in wording and punctuation. Verify the wording against the [applicable publication](#84-practice-reference) before attributing a quotation to it.
+
 Keep the goal wording intact. The match count describes the returned practices. It says nothing about whether an organization satisfies them. For zero matches, report the search terms and the count.
 
 ## 5. Rules
@@ -327,8 +330,10 @@ Text that requires attribution to someone other than the author of the repositor
 
 ### 8.4 Practice reference
 
-The U.S. Department of Defense [CMMC Assessment Guide – Level 2, version 2.13](https://dodcio.defense.gov/Portals/0/Documents/CMMC/AssessmentGuideL2v2.pdf) is a reference for checking practice IDs and wording. The bundled file does not identify the edition originally used to compile it. Attribute quotations to the bundled data unless independently verified.
+U.S. Department of Defense, [CMMC Assessment Guide – Level 2, version 2.13](https://dodcio.defense.gov/Portals/0/Documents/CMMC/AssessmentGuideL2v2.pdf), September 2024.
 
 ### 8.5 Engineering references
 
-The [Exemplar Python skill](https://github.com/andmigque/exemplar-python/blob/main/exemplar-python/SKILL.md) and [engineering rules](https://github.com/andmigque/exemplar-python/blob/main/exemplar-python/rules/rules.md) define the implementation conventions. The [Exemplar FedRAMP skill](https://github.com/andmigque/exemplar-fedramp/blob/main/exemplar-fedramp/SKILL.md) provides the related search and reporting pattern.
+- [Exemplar Python skill](https://github.com/andmigque/exemplar-python/blob/main/exemplar-python/SKILL.md)
+- [Exemplar Python engineering rules](https://github.com/andmigque/exemplar-python/blob/main/exemplar-python/rules/rules.md)
+- [Exemplar FedRAMP skill](https://github.com/andmigque/exemplar-fedramp/blob/main/exemplar-fedramp/SKILL.md)
