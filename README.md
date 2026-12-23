@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="exemplar-logo.svg" alt="Exemplar CMMC" width="480">
+  <img src="exemplar-logo.svg" alt="Exemplar CMMC" height=“150” width="150">
 </p>
 
 # Exemplar CMMC
